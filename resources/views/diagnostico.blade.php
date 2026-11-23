@@ -6,12 +6,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Diagnóstico Gratuito - Dash Brasil</title>
     <x-animation-scripts />
+    <x-playground-theme />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="diagnostico-page portfolio-page">
     <nav class="diagnostico-nav">
         <a class="diagnostico-logo" href="{{ route('inicio') }}">Dash Brasil</a>
         <a class="diagnostico-back" href="{{ route('inicio') }}">&larr; Voltar ao site</a>
+        <x-theme-toggle />
     </nav>
 
     <header class="diagnostico-header section-animate">
@@ -160,5 +162,7 @@
             </div>
         </section>
     </main>
+    <footer class="dash-play-diagnostic-footer"><x-playground-trigger /></footer>
+    <x-playground />
 </body>
 </html>

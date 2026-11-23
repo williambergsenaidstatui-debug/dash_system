@@ -102,4 +102,5 @@
             </div>
         </div>
     </div>
+    <div class="px-4 pb-8"><x-playground-trigger /></div>
 </footer>

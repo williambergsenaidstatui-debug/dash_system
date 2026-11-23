@@ -20,6 +20,7 @@
     @if ($detailedFooter)
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     @endif
+    <x-playground-theme />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @unless (app('Illuminate\Foundation\Vite')->isRunningHot())
         <link rel="modulepreload" href="{{ Vite::asset('node_modules/three/build/three.module.js') }}">
@@ -37,5 +38,6 @@
     {{ $slot }}
 
     <x-dash-footer :detailed="$detailedFooter" :show-cta="$footerCta" />
+    <x-playground />
 </body>
 </html>

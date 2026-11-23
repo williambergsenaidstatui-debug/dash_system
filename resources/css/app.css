@@ -14,6 +14,7 @@
 @import "./swiss-about.css";
 @import "./swiss-contact.css";
 @import "./swiss-services.css";
+@import "./playground.css";
 
 @tailwind base;
 @tailwind components;

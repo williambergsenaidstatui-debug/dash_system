@@ -11,6 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <x-animation-scripts />
+    <x-playground-theme />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="portfolio-page">
@@ -54,5 +55,6 @@
     <div id="contato">
         <x-footer :wave="false" />
     </div>
+    <x-playground />
 </body>
 </html>

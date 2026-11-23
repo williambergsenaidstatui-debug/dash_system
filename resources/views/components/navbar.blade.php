@@ -28,6 +28,7 @@
                 <li><a href="{{ route('contato') }}">Contato</a></li>
             </ul>
         </nav>
+        <x-theme-toggle />
     </div>
     <button class="mobile-nav-backdrop" type="button" tabindex="-1" aria-label="Fechar menu"></button>
 </header>

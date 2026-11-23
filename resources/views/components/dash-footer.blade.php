@@ -30,6 +30,7 @@
             @endif
             <div class="dash-footer-baseline dash-micro"><span>© {{ date('Y') }} DASH BRASIL</span><span>FEITO DE IDEIAS. MOVIDO POR PESSOAS.</span><a href="#nav">VOLTAR AO TOPO ↑</a></div>
         </div>
+        <div class="dash-wrap"><x-playground-trigger /></div>
         <div class="dash-footer-landscape" aria-hidden="true">
             <svg viewBox="0 0 1440 180" preserveAspectRatio="none"><defs><pattern id="dash-terrain" width="8" height="5" patternUnits="userSpaceOnUse"><path d="M0 4L8 1" stroke="currentColor" stroke-width=".5"/></pattern></defs><path d="M0 119L65 108 114 126 180 88 218 98 300 62 350 90 420 109 496 80 556 88 634 28 678 43 710 20 760 56 810 62 860 102 930 88 980 106 1060 71 1100 83 1180 44 1245 61 1300 102 1350 96 1440 128V180H0Z" fill="url(#dash-terrain)"/><g fill="none" stroke="currentColor" stroke-width=".6"><path d="M0 119L65 108 114 126 180 88 218 98 300 62 350 90 420 109 496 80 556 88 634 28 678 43 710 20 760 56 810 62 860 102 930 88 980 106 1060 71 1100 83 1180 44 1245 61 1300 102 1350 96 1440 128"/><path d="M0 144Q200 80 420 140T850 130 1200 112 1440 148M0 155Q260 102 470 150T930 149 1440 160M0 170Q350 136 700 164T1440 174M556 88L630 108 650 82 710 20M634 28L660 65 698 79 760 56M1100 83L1180 44 1200 90 1245 61"/></g></svg>
         </div>
