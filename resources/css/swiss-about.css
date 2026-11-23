@@ -1,0 +1,265 @@
+/* Page composition; colors, typography, interactions and breakpoints come from swiss-home. */
+.dash-about .dash-hero h1 em {
+    white-space: normal;
+}
+
+.dash-about .dash-hero h1 {
+    font-size: clamp(42px, 4.3vw, 66px);
+    max-width: 610px;
+}
+
+.dash-about .dash-hero-description {
+    max-width: 410px;
+}
+
+.dash-about-mission {
+    display: grid;
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+    gap: 64px;
+    align-items: center;
+    padding-block: 36px;
+}
+
+.dash-about-mission .dash-blueprint-aside h2 {
+    font-size: clamp(32px, 3.5vw, 50px);
+    letter-spacing: -.025em;
+}
+
+.dash-about-mission .dash-blueprint-aside > p:not(.dash-blueprint-brand) {
+    max-width: 380px;
+    font-size: 16px;
+}
+
+.dash-about-mission .dash-blueprint-drawing {
+    min-height: 310px;
+}
+
+.dash-about-mission .dash-blueprint-drawing > span {
+    font-size: clamp(80px, 12vw, 190px);
+}
+
+.dash-about-thinking > div {
+    flex: 1.7;
+}
+
+.dash-about-thinking h2 {
+    font-size: clamp(32px, 3.6vw, 52px);
+}
+
+.dash-about-thinking > p {
+    flex: 1;
+    max-width: 350px;
+    font-size: 16px;
+}
+
+.dash-about .dash-services-grid .dash-service {
+    min-height: 355px;
+}
+
+.dash-about .dash-services-grid .dash-service > p {
+    font-size: 16px;
+    max-width: none;
+}
+
+.dash-about .dash-service-art {
+    margin-top: auto;
+}
+
+.dash-about .dash-method h2 {
+    font-size: clamp(34px, 4vw, 60px);
+    line-height: 1.08;
+}
+
+.dash-about .dash-method h2 span {
+    background-image: linear-gradient(110deg, #d4dffc, #a3b9fa);
+}
+
+/* Retain the existing team component, including all profiles and social links. */
+.dash-about .team-section {
+    padding: 88px 0;
+    background: var(--dash-paper);
+}
+
+.dash-about .team-container {
+    width: min(1392px, calc(100% - 112px));
+}
+
+.dash-about .team-heading {
+    max-width: 900px;
+}
+
+.dash-about .team-heading h2 {
+    margin-block: 24px;
+    font-size: clamp(32px, 3.6vw, 52px);
+}
+
+.dash-about .team-heading p:last-child {
+    margin: 0;
+    color: var(--dash-muted);
+    font-size: 16px;
+}
+
+.dash-about .team-card {
+    justify-content: flex-start;
+    gap: 22px;
+    padding: 18px;
+    background: #e0e3e1;
+    border: 1px solid #d6dbd8;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.dash-about .team-avatar {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    filter: grayscale(1);
+}
+
+.dash-about .team-card h4 {
+    font: 500 23px/1.2 var(--dash-display);
+    letter-spacing: -.04em;
+    color: var(--dash-ink);
+}
+
+.dash-about .team-card span {
+    font-weight: 500;
+    color: var(--dash-blue);
+}
+
+.dash-about .team-card p {
+    font-size: 16px;
+    color: var(--dash-muted);
+}
+
+.dash-about .team-social {
+    margin-top: auto;
+    border-color: var(--dash-line);
+}
+
+.dash-about .team-social a {
+    width: 44px;
+    height: 44px;
+    border-radius: 0;
+    color: var(--dash-ink);
+    border-color: var(--dash-line);
+    background: transparent;
+}
+
+.dash-about .team-social a:hover {
+    color: white;
+    background: var(--dash-blue);
+}
+
+.dash-footer-details {
+    display: grid;
+    grid-template-columns: 1.1fr .7fr 1fr 1.3fr;
+    gap: 34px;
+    padding-block: 32px;
+    border-top: 1px solid #eee8d533;
+}
+
+.dash-footer-details > div {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.dash-footer-details h3 {
+    font: 500 18px/1.3 var(--dash-display);
+}
+
+.dash-footer-details p {
+    color: #c1cce1;
+}
+
+.dash-footer-details a {
+    overflow-wrap: anywhere;
+}
+
+.dash-feedback {
+    display: grid;
+    gap: 8px;
+    width: 100%;
+}
+
+.dash-feedback input {
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid #eee8d566;
+    border-radius: 0;
+    padding: 10px 12px;
+    background: #ffffff0a;
+    color: white;
+    font: inherit;
+}
+
+.dash-feedback input::placeholder {
+    color: #c1cce1;
+}
+
+.dash-feedback .dash-button {
+    justify-content: center;
+    font-size: 14px;
+    margin-top: 8px;
+    cursor: pointer;
+}
+
+.dash-footer-copyright {
+    padding-bottom: 24px;
+    font-size: 12px;
+    color: #c1cce1;
+}
+
+@media (max-width: 1100px) {
+    .dash-about .team-container { width: calc(100% - 64px); }
+    .dash-about .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dash-about-mission { gap: 32px; }
+    .dash-footer-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 768px) {
+    .dash-about .dash-hero h1 { font-size: clamp(37px, 9vw, 65px); }
+    .dash-about .dash-hero-description { font-size: 16px; }
+    .dash-about-mission { grid-template-columns: 1fr; gap: 28px; padding-block: 28px; }
+    .dash-about-mission .dash-blueprint-drawing { min-height: 220px; }
+    .dash-about-mission .dash-blueprint-drawing > span { font-size: 23vw; }
+    .dash-about .team-section { padding-block: 54px; }
+    .dash-about .team-container { width: calc(100% - 40px); }
+    .dash-about .team-heading h2 { font-size: clamp(29px, 7vw, 44px); }
+}
+
+@media (max-width: 540px) {
+    .dash-about .team-grid, .dash-footer-details { grid-template-columns: 1fr; }
+}
+.dash-laptop-stage { position:relative; aspect-ratio:1.15; min-width:0; background:radial-gradient(ellipse,#cdd5df,transparent 70%); }
+.dash-laptop-stage canvas { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+
+.dash-laptop-stage canvas { opacity:0; transition:opacity .45s ease; }
+.dash-laptop-stage.is-ready canvas { opacity:1; }
+
+.dash-laptop-stage > span { position:absolute; bottom:12px; left:24px; color:var(--dash-muted); }
+.dash-value-symbol { display:grid; place-items:center; flex:1; min-height:180px; color:var(--dash-blue); }
+.dash-value-symbol svg { width:140px; height:140px; transition:transform .3s; }
+.dash-service:hover .dash-value-symbol svg { transform:translateY(-6px); }
+@media(prefers-reduced-motion:reduce) { .dash-value-symbol svg { transition:none; } }
+/* A soft studio halo and grounded contact shadow, exclusive to the notebook. */
+.dash-laptop-stage { isolation:isolate; background:radial-gradient(ellipse at 55% 48%,#b5c8f04d 0%,#d7e0ed38 38%,transparent 70%); }
+.dash-laptop-stage::after { content:""; position:absolute; z-index:-1; left:20%; right:10%; bottom:15%; height:7%; border-radius:50%; background:#16233842; filter:blur(19px); transform:rotate(-9deg); }
+.dash-laptop-stage canvas { filter:drop-shadow(0 12px 10px #17202b15); }
+/* Use the approved render, including its screen artwork and studio lighting. */
+.dash-laptop-reference { display:flex; align-items:center; background:none; }
+.dash-laptop-reference::after { display:none; }
+.dash-laptop-reference-image { display:block; width:100%; height:auto; mix-blend-mode:multiply; }
+@media (min-width:769px) { .dash-laptop-reference { width:120%; margin-left:-10%; } }
+@media (max-width:768px) { .dash-laptop-reference { aspect-ratio:1.65; margin-block:24px; } .dash-laptop-reference > span { bottom:0; left:0; font-size:7px; } }
+
+.dash-laptop-stage::after { opacity:0; transition:opacity .45s ease; }
+.dash-laptop-stage.is-ready::after { opacity:1; }

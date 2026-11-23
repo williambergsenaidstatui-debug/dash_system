@@ -1,17 +1,24 @@
-<section id="time" class="team-section section-animate" aria-labelledby="team-title">
+@props(['editorial' => false])
+
+<section id="time" class="team-section {{ $editorial ? 'dash-team' : 'section-animate' }}" aria-labelledby="team-title">
     <div class="team-container">
         <div class="team-heading">
+            @if ($editorial)
+                <p class="dash-section-label"><span>05 /</span> Time</p>
+                <h2 id="team-title">Especialistas para transformar ideias <span>em soluções digitais.</span></h2>
+            @else
             <p class="projects-kicker">Time</p>
             <h3 class="projects-title" id="team-title">
                 Especialistas para transformar ideias em solu&ccedil;&otilde;es digitais<span class="orange-dot">.</span>
             </h3>
+            @endif
             <p>
                 Um time enxuto, pr&oacute;ximo do cliente e focado em entregar tecnologia que funciona no dia a dia.
             </p>
         </div>
 
         <div class="team-grid">
-            <article class="team-card section-animate">
+            <article class="team-card {{ $editorial ? 'dash-service' : 'section-animate' }}">
                 <img
                     class="team-avatar"
                     src="{{ asset('williamberg.jpeg') }}"
@@ -39,7 +46,7 @@
                 </div>
             </article>
 
-            <article class="team-card section-animate">
+            <article class="team-card {{ $editorial ? 'dash-service' : 'section-animate' }}">
                 <img
                     class="team-avatar"
                     src="{{ asset('lucas.jpeg') }}"
@@ -67,7 +74,7 @@
                 </div>
             </article>
 
-            <article class="team-card section-animate">
+            <article class="team-card {{ $editorial ? 'dash-service' : 'section-animate' }}">
                 <img
                     class="team-avatar"
                     src="{{ asset('leonardo.jpeg') }}"
@@ -95,7 +102,7 @@
                 </div>
             </article>
 
-            <article class="team-card section-animate">
+            <article class="team-card {{ $editorial ? 'dash-service' : 'section-animate' }}">
                 <img
                     class="team-avatar"
                     src="{{ asset('erik.jpeg') }}"

@@ -44,4 +44,4 @@
             </x-primary-button>
         </div>
     </form>
-<p class="mt-4 text-sm"><a href="{{ route('register') }}">Criar conta</a></p></x-guest-layout>
+</x-guest-layout>

@@ -83,12 +83,19 @@ class ProjectManagementTest extends TestCase
         $this->assertModelMissing($project);
     }
 
-    public function test_public_portfolio_only_contains_published_projects(): void
+    public function test_projects_page_temporarily_redirects_to_services(): void
+    {
+        $this->get(route('projetos'))
+            ->assertStatus(302)
+            ->assertRedirect('/servicos');
+    }
+
+    public function test_services_only_contains_published_projects(): void
     {
         Project::factory()->published()->create(['name' => 'Projeto visivel']);
         Project::factory()->create(['name' => 'Projeto secreto']);
 
-        $this->get(route('projetos'))
+        $this->get(route('servicos'))
             ->assertOk()
             ->assertSee('Projeto visivel')
             ->assertDontSee('Projeto secreto');

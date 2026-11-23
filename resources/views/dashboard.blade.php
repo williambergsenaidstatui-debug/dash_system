@@ -49,7 +49,7 @@
                         <h2 id="projects-title">Projetos</h2>
                         <p>{{ $projects->count() }} {{ $projects->count() === 1 ? 'item cadastrado' : 'itens cadastrados' }}</p>
                     </div>
-                    <a href="{{ route('projetos') }}" target="_blank" rel="noopener">Abrir portf&oacute;lio <span aria-hidden="true">&#8599;</span></a>
+                    <a href="{{ route('servicos') }}" target="_blank" rel="noopener">Abrir servi&ccedil;os <span aria-hidden="true">&#8599;</span></a>
                 </div>
 
                 @if ($projects->isEmpty())

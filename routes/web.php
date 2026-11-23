@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Admin\ProjectController;
+use App\Http\Controllers\Admin\ServiceController;
+use App\Models\Service;
 use App\Http\Controllers\ContatoController;
 use App\Http\Controllers\ProfileController;
 use App\Models\Project;
@@ -16,7 +18,6 @@ $buildSitemap = function (): Sitemap {
     return $sitemap
         ->add(Url::create($appUrl))
         ->add(Url::create($appUrl.'/portifolio'))
-        ->add(Url::create($appUrl.'/projetos'))
         ->add(Url::create($appUrl.'/sobre'))
         ->add(Url::create($appUrl.'/servicos'))
         ->add(Url::create($appUrl.'/contato'))
@@ -31,18 +32,15 @@ Route::get('/portifolio', function () {
     return view('portifolio');
 })->name('portfolio');
 
-Route::get('/projetos', function () {
-    return view('projetos', [
-        'projects' => Project::published()->orderBy('sort_order')->orderByDesc('updated_at')->get(),
-    ]);
-})->name('projetos');
+// Página temporariamente desativada; view e cadastro preservados para reativação.
+Route::redirect('/projetos', '/servicos', 302)->name('projetos');
 
 Route::get('/sobre', function () {
     return view('sobre');
 })->name('sobre');
 
 Route::get('/servicos', function () {
-    return view('servicos');
+    return view('servicos', ['services' => Service::published()->orderBy('sort_order')->orderBy('id')->get(), 'projects' => Project::published()->orderBy('sort_order')->orderByDesc('updated_at')->get()]);
 })->name('servicos');
 
 Route::get('/contato', function () {
@@ -61,6 +59,7 @@ Route::get('/inicio', function () {
 
 Route::middleware(['auth', 'can:access-dashboard'])->group(function () {
     Route::get('/dashboard', [ProjectController::class, 'index'])->name('dashboard');
+    Route::resource('admin/services', ServiceController::class)->except(['show'])->names('admin.services');
     Route::resource('admin/projects', ProjectController::class)
         ->except(['index', 'show'])
         ->names('admin.projects');

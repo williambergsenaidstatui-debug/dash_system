@@ -28,15 +28,15 @@ class AdminDashboardTest extends TestCase
         $this->get('/dashboard')->assertOk()->assertSee('Dashboard administrativo');
     }
 
-    public function test_registration_cannot_grant_admin_role(): void
+    public function test_registration_endpoint_is_disabled(): void
     {
         $this->post('/register', [
             'name' => 'Test', 'email' => 'test@example.com',
             'password' => 'password', 'password_confirmation' => 'password',
             'cargo' => 'adm',
-        ])->assertRedirect(route('profile.edit'));
-        $this->assertDatabaseHas('users', ['email' => 'test@example.com', 'cargo' => 'usuario']);
-        $this->get('/dashboard')->assertForbidden();
+        ])->assertNotFound();
+
+        $this->assertDatabaseMissing('users', ['email' => 'test@example.com']);
     }
 
     public function test_regular_login_does_not_redirect_to_intended_dashboard(): void

@@ -11,19 +11,10 @@ class RegistrationAndSitemapSecurityTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_registration_is_limited_to_ten_attempts_per_minute_per_ip(): void
+    public function test_registration_endpoints_are_disabled(): void
     {
-        for ($attempt = 0; $attempt < 10; $attempt++) {
-            $this->postJson('/register', [])->assertUnprocessable();
-        }
-
-        $this->postJson('/register', [])->assertStatus(429)->assertHeader('Retry-After');
-        $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.10'])
-            ->postJson('/register', [])->assertUnprocessable();
-
-        $this->travel(61)->seconds();
-        $this->withServerVariables(['REMOTE_ADDR' => '127.0.0.1'])
-            ->postJson('/register', [])->assertUnprocessable();
+        $this->get('/register')->assertNotFound();
+        $this->postJson('/register', [])->assertNotFound();
     }
 
     public function test_guests_cannot_generate_sitemap(): void

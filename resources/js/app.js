@@ -9,7 +9,13 @@ import './projeto-pasta';
 import './mobile-nav';
 import './mobile-carousels';
 import './gsap';
+import './dash-logo';
 
 window.Alpine = Alpine;
 
 Alpine.start();
+import './dash-motion';
+
+import './dash-laptop';
+
+import './services-experience';

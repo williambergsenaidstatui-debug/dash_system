@@ -1,0 +1,44 @@
+/* Contact keeps its direct-channel / message composition within the shared identity. */
+.dash-contact .contact-page { background: var(--dash-paper); color: var(--dash-ink); min-height: auto; }
+.dash-contact .contact-hero { justify-content: flex-start; padding: 68px 0 44px; }
+.dash-contact .contact-hero__inner { width: 100%; }
+.dash-contact .contact-hero h1 { color: transparent; }
+.dash-contact .contact-hero h1 { max-width: 1000px; margin: 22px 0; font-size: clamp(40px, 5.2vw, 76px); font-weight: 600; line-height: 1.03; letter-spacing: -.065em; }
+.dash-contact .contact-hero h1 em { font-style: normal; background: linear-gradient(110deg,#163bab,#5a7edb); background-clip: text; -webkit-background-clip: text; color: transparent; }
+.dash-contact .contact-hero__sub { max-width: 620px; color: var(--dash-muted); font-size: 16px; line-height: 1.8; }
+.dash-contact .contact-body { grid-template-columns: minmax(280px, .8fr) minmax(0, 1.3fr); gap: 48px; margin-bottom: 80px; border-top: 1px solid var(--dash-line); padding-top: 36px; }
+.dash-contact .channels, .dash-contact .form-wrap { min-width: 0; min-height: auto; border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+.dash-contact .channels { position: static; padding: 8px 0; }
+.dash-contact .form-wrap { padding: 8px 0 8px 48px; border-left: 1px solid var(--dash-line); }
+.dash-contact :is(.channels__title, .form-wrap__title) { margin-bottom: 28px; font-family: var(--dash-display); font-size: clamp(24px, 2.2vw, 32px); line-height: 1.15; font-weight: 500; letter-spacing: -.035em; text-transform: none; }
+.dash-contact .channel-card { min-height: 100px; grid-template-columns: 42px minmax(0, 1fr) 18px; gap: 16px; border-color: var(--dash-line); }
+.dash-contact .channel-card__icon { border-color: var(--dash-line); border-radius: 0; background: transparent; color: var(--dash-blue); }
+.dash-contact .channel-card__label { color: var(--dash-muted); font: 400 12px/1.8 Consolas, monospace; }
+.dash-contact .channel-card__value { color: var(--dash-ink); font-size: 16px; font-weight: 500; }
+.dash-contact .channel-card:hover .channel-card__value { color: var(--dash-blue); }
+.dash-contact .channel-card__arrow { color: var(--dash-blue); }
+.dash-contact .channels__time { max-width: 330px; margin-top: 24px; padding-top: 24px; border-color: var(--dash-line); color: var(--dash-muted); font-size: 14px; line-height: 1.8; }
+.dash-contact .contact-form { gap: 22px; }
+.dash-contact .form-group label { font-size: 14px; font-weight: 500; color: var(--dash-ink); }
+.dash-contact .form-group :is(input,select,textarea) { padding: 14px 16px; border: 1px solid var(--dash-line); border-radius: 0; background-color: transparent; color: var(--dash-ink); font-size: 16px; }
+.dash-contact .form-group :is(input,select,textarea):focus { border-color: var(--dash-blue); box-shadow: 0 0 0 3px #2049c914; outline: none; }
+.dash-contact .form-group textarea { min-height: 160px; }
+.dash-contact .form-submit { border-radius: 0; font-weight: 500; font-size: 14px; min-height: 48px; }
+.dash-contact .form-submit #btnText { font-size: inherit; }
+.dash-contact .form-submit:disabled { transform: none; }
+.dash-contact .form-note { font-size: 14px; line-height: 1.6; }
+.dash-contact .form-wrap > .form-note { margin-bottom: 18px; }
+.dash-contact #formNote:empty { display: none; }
+@media (max-width: 1000px) {
+    .dash-contact .contact-body { gap: 28px; }
+    .dash-contact .form-wrap { padding-left: 28px; }
+    .dash-contact .form-row--split { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+    .dash-contact .contact-hero { padding: 40px 0 32px; }
+    .dash-contact .contact-hero h1 { font-size: clamp(36px, 8.5vw, 60px); }
+    .dash-contact .contact-body { grid-template-columns: 1fr; gap: 36px; padding-top: 28px; margin-bottom: 48px; }
+    .dash-contact .form-wrap { border-left: 0; border-top: 1px solid var(--dash-line); padding: 32px 0 0; }
+    .dash-contact .channels__time { max-width: none; }
+    .dash-contact .form-submit { width: 100%; }
+}

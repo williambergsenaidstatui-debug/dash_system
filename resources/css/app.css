@@ -10,6 +10,10 @@
 @import "./mobile.css";
 @import "./admin.css";
 @import "./auth.css";
+@import "./swiss-home.css";
+@import "./swiss-about.css";
+@import "./swiss-contact.css";
+@import "./swiss-services.css";
 
 @tailwind base;
 @tailwind components;

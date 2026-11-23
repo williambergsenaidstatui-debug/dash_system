@@ -44,9 +44,9 @@
                 Falar sobre um projeto
             </a>
         @else
-            <a class="portfolio-btn portfolio-btn-primary btn-center" href="{{ route('projetos') }}">
+            <a class="portfolio-btn portfolio-btn-primary btn-center" href="{{ route('servicos') }}">
                 <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
-                Ver projetos
+                Ver serviços
             </a>
         @endif
     </div>

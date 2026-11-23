@@ -6,10 +6,13 @@
 
         <div class="admin-nav__links" aria-label="Atalhos">
             @can('access-dashboard')
+                <a href="{{ route('admin.services.index') }}" @class(['admin-nav__link', 'is-active' => request()->routeIs('admin.services.*')])>Serviços</a>
+            @endcan
+            @can('access-dashboard')
                 <a href="{{ route('dashboard') }}" @class(['admin-nav__link', 'is-active' => request()->routeIs('dashboard')])>Painel</a>
                 <a href="{{ route('admin.projects.create') }}" @class(['admin-nav__link', 'is-active' => request()->routeIs('admin.projects.create')])>Novo projeto</a>
             @endcan
-            <a href="{{ route('projetos') }}" target="_blank" rel="noopener" class="admin-nav__link">Ver site</a>
+            <a href="{{ route('servicos') }}" target="_blank" rel="noopener" class="admin-nav__link">Ver site</a>
         </div>
 
         <div class="admin-account" @click.outside="accountOpen = false">
@@ -35,10 +38,13 @@
 
     <div id="adminMobileMenu" x-cloak x-show="mobileOpen" x-transition class="admin-nav__mobile">
         @can('access-dashboard')
+            <a href="{{ route('admin.services.index') }}">Serviços</a>
+        @endcan
+        @can('access-dashboard')
             <a href="{{ route('dashboard') }}">Painel</a>
             <a href="{{ route('admin.projects.create') }}">Novo projeto</a>
         @endcan
-        <a href="{{ route('projetos') }}" target="_blank" rel="noopener">Ver site</a>
+        <a href="{{ route('servicos') }}" target="_blank" rel="noopener">Ver site</a>
         <a href="{{ route('profile.edit') }}">Meu perfil</a>
         <form method="POST" action="{{ route('logout') }}">
             @csrf
