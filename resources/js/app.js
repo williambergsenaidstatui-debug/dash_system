@@ -10,6 +10,7 @@ import './mobile-nav';
 import './mobile-carousels';
 import './gsap';
 import './dash-logo';
+import './pagamentos/asaas-checkout';
 
 window.Alpine = Alpine;
 

@@ -4,6 +4,8 @@ use App\Http\Controllers\Admin\ProjectController;
 use App\Http\Controllers\Admin\ServiceController;
 use App\Models\Service;
 use App\Http\Controllers\ContatoController;
+use App\Http\Controllers\Pagamentos\CheckoutController;
+use App\Http\Controllers\Pagamentos\OrderController;
 use App\Http\Controllers\ProfileController;
 use App\Models\Project;
 use Illuminate\Support\Facades\Route;
@@ -52,6 +54,18 @@ Route::post('/contato', [ContatoController::class, 'enviar'])->name('contato.env
 Route::get('/diagnostico', function () {
     return view('diagnostico');
 })->name('diagnostico');
+
+Route::prefix('pagamentos')->name('pagamentos.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\Pagamentos\ProductController::class, 'index'])->name('products.index');
+    Route::get('/checkout', fn () => redirect()->route('pagamentos.products.index'));
+    Route::get('/products/{product}/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
+    Route::middleware(['auth', 'can:manage-products'])->prefix('dashboard')->name('dashboard.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Pagamentos\Dashboard\ProductController::class, 'index'])->name('index');
+        Route::resource('products', \App\Http\Controllers\Pagamentos\Dashboard\ProductController::class)->only(['create', 'store', 'edit', 'update']);
+    });
+    Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+    Route::get('/pedidos/{pedido}', [OrderController::class, 'show'])->name('pedidos.show');
+});
 
 Route::get('/inicio', function () {
     return view('inicio');

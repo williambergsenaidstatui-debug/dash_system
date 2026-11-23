@@ -1,10 +1,13 @@
 <nav x-data="{ mobileOpen: false, accountOpen: false }" class="admin-nav" aria-label="Navegacao administrativa">
     <div class="admin-nav__inner">
-        <a href="{{ route('dashboard') }}" class="admin-nav__brand" aria-label="Dashboard Dash Brasil">
-            <img src="{{ asset('fotofinal.png') }}" alt="Dash Brasil">
+        <a href="{{ route('dashboard') }}" class="admin-nav__brand" aria-label="Dashboard Brasil Dash">
+            <img src="{{ asset('fotofinal.png') }}" alt="Brasil Dash">
         </a>
 
         <div class="admin-nav__links" aria-label="Atalhos">
+            @can('manage-products')
+                <a href="{{ route('pagamentos.dashboard.index') }}" class="admin-nav__link">Produtos</a>
+            @endcan
             @can('access-dashboard')
                 <a href="{{ route('admin.services.index') }}" @class(['admin-nav__link', 'is-active' => request()->routeIs('admin.services.*')])>Serviços</a>
             @endcan
@@ -37,6 +40,9 @@
     </div>
 
     <div id="adminMobileMenu" x-cloak x-show="mobileOpen" x-transition class="admin-nav__mobile">
+        @can('manage-products')
+            <a href="{{ route('pagamentos.dashboard.index') }}">Produtos</a>
+        @endcan
         @can('access-dashboard')
             <a href="{{ route('admin.services.index') }}">Serviços</a>
         @endcan
