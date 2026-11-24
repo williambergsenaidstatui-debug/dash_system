@@ -1,5 +1,7 @@
 <?php
 
+require __DIR__.'/dashcortes-console.php';
+
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use App\Models\User;

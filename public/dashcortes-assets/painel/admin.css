@@ -1,0 +1,56 @@
+.admin-filtro { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.admin-filtro label { flex: 1 1 215px; max-width: 440px; }
+.admin-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-tabela { overflow-x: auto; }
+.admin-tabela table { border-collapse: collapse; width: 100%; text-align: left; font-size: .9rem; }
+.admin-tabela th, .admin-tabela td { padding: 12px; vertical-align: middle; }
+.admin-tabela th { background: #f6f5ef; font-size: .79rem; white-space: nowrap; }
+.admin-tabela td { border-bottom: 1px solid var(--borda); }
+.admin-tabela tbody tr:last-child td { border-bottom: 0; }
+.admin-tabela tbody tr:hover { background: #fcfbf7; }
+.admin-tabela small, .admin-vigencia small { display: block; color: var(--suave); }
+.admin-tabela .botao { white-space: nowrap; }
+.admin-rotulo { display: none; }
+.admin-resumo { grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); }
+.admin-dados { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.admin-dados div { padding: 10px 12px; border-radius: 8px; background: #f6f5ef; }
+.admin-dados dt { color: var(--suave); font-size: .83rem; }
+.admin-dados dd { margin: 2px 0 0; font-weight: 700; }
+.admin-vigencia { text-align: right; }
+#assinatura { scroll-margin-top: 18px; }
+.admin-aviso { margin: 0; background: #fff4d9; color: #68491c; font-size: .86rem; }
+.admin-liberacao { border: 1px solid var(--borda); border-radius: 9px; }
+.admin-liberacao summary { cursor: pointer; padding: 10px 12px; font-weight: 700; }
+.admin-liberacao form { padding: 0 12px 12px; gap: 10px; }
+.admin-liberacao.cartao { padding: 0; }
+.admin-liberacao.cartao summary { padding: 15px 18px; }
+.admin-liberacao.cartao form { padding: 0 18px 18px; }
+.admin-evento { border-top: 1px solid var(--borda); padding-top: 10px; }
+.admin-link { text-decoration: underline; text-underline-offset: 3px; }
+.admin-texto { overflow-wrap: anywhere; }
+.admin-mensagem { white-space: pre-wrap; margin-top: 5px; }
+@media (max-width: 1020px) { .admin-resumo { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 720px) {
+    .admin-filtro label { flex: 1 0 100%; max-width: none; }
+    .admin-acoes > .botao { flex: 1 1 130px; }
+    .admin-dados div { min-width: 0; overflow-wrap: anywhere; }
+    .admin-vigencia { text-align: start; }
+    .admin-tabela { overflow: visible; }
+    .admin-tabela :is(table,tbody) { display: block; }
+    .admin-tabela thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .admin-tabela tbody { display: grid; gap: 10px; }
+    .admin-tabela tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 10px 12px;
+        padding: 12px;
+        border: 1px solid var(--borda);
+        border-radius: 10px;
+    }
+    .admin-tabela tbody td { display: block; min-width: 0; padding: 0; border: 0; overflow-wrap: anywhere; }
+    .admin-tabela tbody td:first-child { grid-column: 1 / -1; padding-bottom: 9px; border-bottom: 1px solid var(--borda); }
+    .admin-tabela td:has(> .botao) { grid-column: 1 / -1; }
+    .admin-tabela .botao { width: 100%; white-space: normal; }
+    .admin-rotulo { display: block; margin-bottom: 3px; color: var(--suave); font-size: .78rem; font-weight: 700; }
+}
+@media (max-width: 365px) { .admin-dados { grid-template-columns: minmax(0, 1fr); } }

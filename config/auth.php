@@ -38,6 +38,7 @@ return [
     */
 
     'guards' => [
+        'dashcortes' => ['driver' => 'session', 'provider' => 'dashcortes'],
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
@@ -62,6 +63,7 @@ return [
     */
 
     'providers' => [
+        'dashcortes' => ['driver' => 'eloquent', 'model' => App\DashCortes\Models\User::class],
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),
@@ -93,6 +95,12 @@ return [
     */
 
     'passwords' => [
+        'dashcortes' => [
+            'provider' => 'dashcortes',
+            'table' => 'dashcortes_password_reset_tokens',
+            'expire' => 60,
+            'throttle' => 60,
+        ],
         'users' => [
             'provider' => 'users',
             'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),

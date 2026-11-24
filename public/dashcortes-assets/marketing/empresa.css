@@ -1,0 +1,54 @@
+.empresa-grid { display: grid; grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); gap: clamp(24px,7vw,94px); align-items: start; max-width: 1040px; padding-block: clamp(24px,6vw,74px); }
+.empresa-context { padding: 25px 0; }
+.empresa-context > p:not(.eyebrow) { margin-top: 16px; color: var(--muted); }
+.empresa-preco strong { color: var(--gold); font-size: 2rem; }
+.empresa-card { padding: clamp(16px,4vw,32px); border-radius: 15px; border: 1px solid var(--line); background: var(--surface); }
+.empresa-card h1 { font-size: clamp(1.45rem,3vw,2rem); line-height: 1.12; letter-spacing: -.04em; }
+.empresa-card p { margin-block: 12px; }
+.empresa-etapas { display: flex; gap: 18px; padding: 0 0 13px; margin: 0 0 17px; border-bottom: 1px solid var(--line); list-style: none; color: var(--muted); font-size: .88rem; }
+.empresa-etapas [aria-current] { color: var(--gold); font-weight: 700; }
+.empresa-form, .empresa-fields { display: grid; gap: 13px; }
+.empresa-form { margin-top: 18px; }
+.empresa-fields { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.empresa-wide { grid-column: 1 / -1; }
+.empresa-form label { display: grid; gap: 5px; align-content: start; font-size: .91rem; font-weight: 600; }
+.empresa-form small { color: var(--muted); }
+.empresa-form input, .empresa-form select { width: 100%; min-width: 0; min-height: 43px; padding: .55rem .68rem; border: 1px solid #54483c; border-radius: 7px; background: #111; color: var(--text); font: inherit; }
+.empresa-form .button { width: 100%; cursor: pointer; }
+.empresa-alert { padding: 10px 14px; background: #2c2117; border: 1px solid #5c432b; border-radius: 8px; }
+ul.empresa-alert { padding-left: 30px; }
+.empresa-qr { display: block; max-width: 100%; background: #fff; border: 8px solid #fff; border-radius: 8px; }
+.empresa-login { grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); gap: clamp(18px,4vw,42px); align-items: center; }
+.empresa-login .empresa-context { padding: 0; }
+.login-cover { position: relative; isolation: isolate; display: flex; align-items: end; min-height: 465px; overflow: hidden; padding: clamp(18px,4vw,36px); border: 1px solid #55402c; border-radius: 15px; background: #241a12; }
+.login-cover img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 65% center; }
+.login-cover::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, #0c0907fa, #0c0907bd 29%, #0c09071a 85%); }
+.login-cover-copy { max-width: 350px; }
+.login-cover-copy > p:last-child, .login-description, .login-register { color: var(--muted); }
+.login-cover-copy > p:last-child { margin-top: 8px; }
+.login-password { position: relative; }
+.login-password input { padding-right: 5.1rem; }
+.login-password button { position: absolute; bottom: 3px; right: 4px; min-height: 37px; border: 0; border-radius: 5px; padding: 0 .55rem; color: var(--gold); background: transparent; font: inherit; font-size: .84rem; cursor: pointer; }
+.login-options { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 12px; font-size: .85rem; }
+.login-options label { display: inline-flex; align-items: center; gap: 6px; font-size: inherit; }
+.login-options input[type=checkbox] { width: 16px; height: 16px; min-height: 0; accent-color: var(--gold); }
+.login-options a, .login-register a { color: var(--gold); text-underline-offset: .16em; }
+.empresa-card .login-register { margin: 20px 0 0; border-top: 1px solid var(--line); padding-top: 15px; font-size: .9rem; }
+@media (max-width: 720px) {
+    .empresa-page .site-header { position: static; border-bottom: 1px solid var(--line); }
+    .empresa-page .header-inner { width: calc(100% - 32px); flex-wrap: wrap; gap: 0 12px; padding-block: 6px; }
+    .empresa-page .login-link { display: inline-flex; align-items: center; min-height: 44px; }
+    .empresa-grid { width: calc(100% - 32px); grid-template-columns: minmax(0,1fr); gap: 14px; padding-block: 20px 32px; }
+    .empresa-context { padding: 0; }
+    .empresa-card { min-width: 0; overflow-wrap: anywhere; }
+    .empresa-etapas { flex-wrap: wrap; gap: 6px 14px; }
+    .empresa-form :is(input:not([type=checkbox],[type=radio],[type=hidden]),select) { min-height: 48px; font-size: 1rem; }
+    .login-password button { min-height: 44px; bottom: 2px; }
+    .login-options :is(label,a), .login-register a { min-height: 44px; align-content: center; }
+    .login-register a { display: inline-block; }
+    .empresa-qr { height: auto; margin-inline: auto; }
+    .empresa-login .empresa-card { grid-row: 1; }
+    .login-cover { min-height: 210px; }
+    .login-cover img { object-position: 64% 40%; }
+}
+@media (max-width: 520px) { .empresa-fields { grid-template-columns: minmax(0,1fr); } }

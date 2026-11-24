@@ -96,3 +96,9 @@ Route::get('/gerar-sitemap', function () use ($buildSitemap) {
 })->middleware(['auth', 'can:access-dashboard']);
 
 require __DIR__.'/auth.php';
+
+Route::prefix('dashcortes')->name('dashcortes.')
+    ->middleware([
+        \App\DashCortes\Http\Middleware\ContextoDashCortes::class,
+        \App\DashCortes\Http\Middleware\ControlarAcessoSuporte::class,
+    ])->group(__DIR__.'/dashcortes.php');

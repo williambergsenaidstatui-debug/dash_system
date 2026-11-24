@@ -12,9 +12,26 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->prependToPriorityList([
+            \Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class,
+            \Illuminate\Auth\Middleware\RedirectIfAuthenticated::class,
+            \Illuminate\Routing\Middleware\SubstituteBindings::class,
+        ], \App\DashCortes\Http\Middleware\ContextoDashCortes::class);
+        $middleware->redirectGuestsTo(function (\Illuminate\Http\Request $request) {
+            if ($request->is('dashcortes', 'dashcortes/*')) {
+                return $request->route('loja')
+                    ? route('dashcortes.lojas.login', $request->route('loja'))
+                    : route('dashcortes.login');
+            }
+            return route('login');
+        });
         $middleware->redirectUsersTo(fn (\Illuminate\Http\Request $request) =>
-            $request->user()->can('access-dashboard') ? route('dashboard') : route('profile.edit')
+            $request->is('dashcortes', 'dashcortes/*')
+                ? ($request->route('loja') ? route('dashcortes.lojas.show', $request->route('loja')) : route('dashcortes.conta'))
+                : ($request->user()->can('access-dashboard') ? route('dashboard') : route('profile.edit'))
         );
+
+        $middleware->validateCsrfTokens(except: ['dashcortes/webhooks/asaas']);
 
         $middleware->api(prepend: [
             \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
@@ -27,5 +44,5 @@ return Application::configure(basePath: dirname(__DIR__))
         //
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        $exceptions->dontFlash(['cpf_cnpj', 'asaas_api_key']);
     })->create();

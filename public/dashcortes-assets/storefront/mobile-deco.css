@@ -1,0 +1,481 @@
+.store-menu {
+    order: 2;
+}
+
+.store-menu > summary,
+.store-opening-photo {
+    display: none;
+}
+
+@media (max-width: 800px) {
+    .container {
+        width: calc(100% - 40px);
+    }
+
+    .site-header {
+        position: relative;
+        z-index: 12;
+        border: 0;
+    }
+
+    .header-inner {
+        display: flex;
+        flex-wrap: nowrap;
+        min-height: 76px;
+        gap: 16px;
+        padding-block: 10px;
+    }
+
+    .brand {
+        gap: 9px;
+        width: auto;
+        max-width: calc(100% - 62px);
+        font-size: .95rem;
+        letter-spacing: .1em;
+        line-height: 1.15;
+    }
+
+    .brand-mark {
+        width: 34px;
+        height: 34px;
+        flex-basis: 34px;
+    }
+
+    .store-menu {
+        flex: 0 0 46px;
+    }
+
+    .store-menu > summary {
+        display: grid;
+        place-items: center;
+        width: 46px;
+        height: 46px;
+        border: 1px solid transparent;
+        border-radius: 50%;
+        list-style: none;
+        cursor: pointer;
+    }
+
+    .store-menu > summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .menu-lines {
+        width: 22px;
+        height: 14px;
+        border-top: 2px solid currentColor;
+        border-bottom: 2px solid currentColor;
+        background: linear-gradient(currentColor, currentColor) center / 16px 2px no-repeat;
+    }
+
+    .store-menu[open] > summary {
+        background: var(--panel);
+        border-color: var(--control-border);
+    }
+
+    .header-inner .store-menu nav {
+        position: absolute;
+        inset: calc(100% - 2px) 18px auto;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        padding: 16px;
+        border: 1px solid var(--control-border);
+        border-radius: 16px 4px;
+        background: var(--bg);
+        box-shadow: 0 16px 35px color-mix(in srgb, var(--text) 15%, transparent);
+    }
+
+    .store-menu nav :is(a, button) {
+        justify-content: center;
+        width: 100%;
+        min-height: 46px;
+        font-size: .9rem;
+    }
+
+    .store-menu nav form {
+        margin: 0;
+    }
+
+    .storefront-home {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .hero {
+        order: 0;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hero-image {
+        grid-row: 1;
+        height: auto;
+        aspect-ratio: 1.42;
+        border-radius: 48px 4px 48px 4px;
+        outline: 1px solid color-mix(in srgb, var(--bg) 35%, transparent);
+        outline-offset: -7px;
+    }
+
+    .hero-copy {
+        grid-row: 2;
+        padding: 24px 0 0;
+    }
+
+    .hero h1 {
+        max-width: 22ch;
+        font-size: clamp(2.25rem, 9vw, 3.9rem);
+        line-height: 1.04;
+        letter-spacing: -.04em;
+        text-wrap: pretty;
+    }
+
+    .hero .hero-brand-name {
+        margin-top: 9px;
+        font-size: .7rem;
+        line-height: 1.5;
+        letter-spacing: .16em;
+        text-transform: uppercase;
+    }
+
+    .hero p:not(.hero-brand-name) {
+        margin-top: 10px;
+        font-size: .92rem;
+        line-height: 1.6;
+    }
+
+    .hero-actions {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        gap: 8px;
+        margin-top: 22px;
+        max-width: none;
+    }
+
+    .hero .button {
+        min-height: 52px;
+        padding: 10px 8px;
+        border-radius: 8px;
+        font-size: .86rem;
+        line-height: 1.3;
+    }
+
+    .showcase {
+        order: 1;
+        padding-top: 36px;
+    }
+
+    .showcase-team {
+        display: none;
+    }
+
+    .stage h2,
+    .team-section h2 {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: clamp(1.85rem, 6.6vw, 2.8rem);
+    }
+
+    .service-stage h2::after,
+    .team-section h2::after {
+        content: "";
+        flex: 1;
+        min-width: 20px;
+        height: 4px;
+        border-block: 1px solid var(--control-border);
+        opacity: .4;
+    }
+
+    .stage > .muted {
+        margin-top: 8px;
+        font-size: .88rem;
+        line-height: 1.55;
+    }
+
+    .service-grid {
+        gap: 12px;
+        margin-top: 18px;
+    }
+
+    .service {
+        position: relative;
+        grid-template-columns: minmax(0, 1fr) 40px;
+        min-height: 124px;
+        gap: 14px 16px;
+        padding: 20px;
+        border: 1px solid var(--border);
+        border-radius: 18px 4px;
+        background: color-mix(in srgb, var(--bg) 65%, var(--panel));
+    }
+
+    .service::after {
+        content: "";
+        position: absolute;
+        inset: 7px;
+        border: 0;
+        border-top: 1px solid currentColor;
+        border-left: 1px solid currentColor;
+        border-radius: 12px 0 0;
+        opacity: .14;
+        pointer-events: none;
+    }
+
+    .service-featured,
+    .service:has(:checked) {
+        background: var(--accent);
+        color: var(--on-accent);
+        border-color: var(--accent);
+    }
+
+    .service-info {
+        min-width: 0;
+        gap: 5px;
+    }
+
+    .service .service-info strong {
+        font-size: clamp(1.6rem, 6vw, 2.2rem);
+        line-height: 1.1;
+    }
+
+    .service-description {
+        font-size: .86rem;
+        line-height: 1.5;
+    }
+
+    .service-duration {
+        font-size: .74rem;
+        letter-spacing: .025em;
+    }
+
+    .service-price {
+        grid-column: 1;
+        grid-row: 2;
+        font-size: 1rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .service .check {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        align-self: end;
+        width: 40px;
+        height: 40px;
+        border-width: 1px;
+    }
+
+    .store-details {
+        order: 2;
+        display: flex;
+        flex-direction: column;
+        gap: 36px;
+        margin-block: 38px 0;
+    }
+
+    .store-details > section {
+        width: 100%;
+    }
+
+    .team-section {
+        order: -1;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+    }
+
+    .store-team {
+        display: flex;
+        gap: 12px;
+        margin-top: 18px;
+        padding: 0 2px 12px;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: thin;
+        scrollbar-color: var(--control-border) transparent;
+    }
+
+    .store-team li,
+    .store-team li + li {
+        flex: 0 0 clamp(152px, 44vw, 220px);
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        scroll-snap-align: start;
+    }
+
+    .store-person {
+        display: block;
+    }
+
+    .store-person img,
+    .store-person > span {
+        display: grid;
+        place-items: center;
+        width: 100%;
+        height: auto;
+        aspect-ratio: .78;
+        margin-bottom: 12px;
+        padding: 0;
+        border: 1px solid var(--border);
+        border-radius: 60px 60px 4px 4px;
+        background: var(--panel);
+        object-fit: cover;
+        font: 400 3.2rem "Instrument Serif", Georgia, serif;
+        color: var(--accent-text);
+    }
+
+    .store-person h3 {
+        font: 400 1.4rem/1.15 "Instrument Serif", Georgia, serif;
+        overflow-wrap: anywhere;
+    }
+
+    .store-team li:only-child {
+        flex-basis: 100%;
+        padding: 16px;
+        border: 1px solid var(--border);
+        border-radius: 20px 4px;
+    }
+
+    .store-team li:only-child .store-person {
+        display: grid;
+        grid-template-columns: 88px minmax(0, 1fr);
+        gap: 18px;
+        align-items: center;
+    }
+
+    .store-team li:only-child .store-person > :is(img, span) {
+        margin: 0;
+        aspect-ratio: .85;
+        font-size: 2.4rem;
+    }
+
+    .store-team li:only-child > :is(.store-person-hours, details) {
+        margin-top: 12px;
+    }
+
+    .store-person .muted {
+        margin-top: 5px;
+        font-size: .76rem;
+    }
+
+    .store-person-hours,
+    .store-team details {
+        margin: 8px 0 0;
+        font-size: .74rem;
+    }
+
+    .store-team summary {
+        font-size: .76rem;
+    }
+
+    .store-team .store-hours > div {
+        display: block;
+        padding-block: 5px;
+        font-size: .74rem;
+    }
+
+    .store-team .store-hours dd {
+        justify-content: flex-start;
+        text-align: start;
+    }
+
+    .store-opening {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+        padding: 0;
+        border: 0;
+        border-top: 3px double var(--border);
+        border-radius: 0;
+        background: transparent;
+    }
+
+    .store-opening-photo {
+        display: block;
+        width: 100%;
+        height: 148px;
+        margin-top: 22px;
+        object-fit: cover;
+        border-radius: 14px 3px;
+    }
+
+    .store-opening h2 {
+        font-size: clamp(1.65rem, 5.6vw, 2.4rem);
+    }
+
+    .store-hours > div {
+        padding-block: 11px;
+        font-size: .84rem;
+    }
+
+    .store-hours dd {
+        max-width: 58%;
+    }
+
+    .store-strip {
+        order: 3;
+        gap: 4px 18px;
+        margin-block: 16px 28px;
+        padding: 12px 4px;
+        border-top: 1px solid var(--border);
+        border-bottom: 0;
+        font-size: .8rem;
+    }
+
+    .store-strip span:first-child {
+        width: 100%;
+    }
+
+    .store-strip a {
+        color: var(--accent-text);
+    }
+
+    .booking-header {
+        border-bottom: 3px double var(--control-border);
+    }
+
+    .booking[data-booking-open="true"] .option,
+    .booking[data-booking-open="true"] .summary > .button {
+        border-radius: 10px 3px;
+    }
+
+    .footer-inner {
+        gap: 8px;
+        padding-block: 20px;
+        font-size: .74rem;
+    }
+
+    .footer-inner > span:first-child {
+        width: 100%;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+    }
+}
+
+@media (min-width: 540px) and (max-width: 800px) {
+    .store-opening:has(.store-opening-photo) {
+        grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+        align-items: center;
+    }
+
+    .store-opening-photo {
+        height: 100%;
+        min-height: 230px;
+    }
+}
+
+@media (max-width: 360px) {
+    .service {
+        grid-template-columns: minmax(0, 1fr) 32px;
+    }
+
+    .service-price {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    .service .check {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+    }
+}
