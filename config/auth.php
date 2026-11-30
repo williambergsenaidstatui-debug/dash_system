@@ -38,6 +38,8 @@ return [
     */
 
     'guards' => [
+        'dashsports_teacher' => ['driver' => 'session', 'provider' => 'dashsports_teachers'],
+        'dashsports_student' => ['driver' => 'session', 'provider' => 'dashsports_students'],
         'dashcortes' => ['driver' => 'session', 'provider' => 'dashcortes'],
         'web' => [
             'driver' => 'session',
@@ -63,6 +65,8 @@ return [
     */
 
     'providers' => [
+        'dashsports_teachers' => ['driver' => 'eloquent', 'model' => App\DashSports\Models\Teacher::class],
+        'dashsports_students' => ['driver' => 'eloquent', 'model' => App\DashSports\Models\Student::class],
         'dashcortes' => ['driver' => 'eloquent', 'model' => App\DashCortes\Models\User::class],
         'users' => [
             'driver' => 'eloquent',

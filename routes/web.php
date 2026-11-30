@@ -23,7 +23,8 @@ $buildSitemap = function (): Sitemap {
         ->add(Url::create($appUrl.'/sobre'))
         ->add(Url::create($appUrl.'/servicos'))
         ->add(Url::create($appUrl.'/contato'))
-        ->add(Url::create($appUrl.'/diagnostico'));
+        ->add(Url::create($appUrl.'/diagnostico'))
+        ->add(Url::create($appUrl.'/dashsports'));
 };
 
 Route::get('/', function () {
@@ -102,3 +103,5 @@ Route::prefix('dashcortes')->name('dashcortes.')
         \App\DashCortes\Http\Middleware\ContextoDashCortes::class,
         \App\DashCortes\Http\Middleware\ControlarAcessoSuporte::class,
     ])->group(__DIR__.'/dashcortes.php');
+
+Route::prefix('dashsports')->name('dashsports.')->group(__DIR__.'/dashsports.php');

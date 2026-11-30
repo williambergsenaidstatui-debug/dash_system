@@ -1,58 +1,117 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Brasil Dash
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplicação Laravel da [Brasil Dash](https://brasildash.com.br), reunindo o site institucional, a administração de serviços e projetos, pagamentos e os módulos Dash Cortes e DashSports.
 
-## About Laravel
+## Módulos e endereços
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+| Área | Endereço | Função |
+| --- | --- | --- |
+| Site principal | / | Apresentação, portfólio, serviços e contato |
+| Administração Dash | /dashboard | Gestão de projetos e serviços, com permissão administrativa |
+| Pagamentos | /pagamentos | Produtos, checkout e pedidos |
+| Dash Cortes | /dashcortes | Estabelecimentos, agenda, clientes, assinaturas e suporte |
+| DashSports | /dashsports | Professores, alunos, turmas, modalidades, partidas e campeonatos |
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Os módulos compartilham a aplicação Laravel, o banco configurado e a APP_KEY. As contas da Dash, do Dash Cortes e do DashSports têm autenticação própria. O Dash Cortes usa tabelas dashcortes_*; o DashSports usa dashsports_*.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Tecnologias
 
-## Learning Laravel
+- PHP 8.3 ou superior e Laravel 13.
+- Composer para dependências PHP.
+- Node.js compatível com Vite 7 e npm para os assets do site principal.
+- Blade, Tailwind CSS, Alpine.js e Vite no site principal.
+- SQLite na configuração de exemplo.
+- Asaas para os fluxos de pagamento configurados na aplicação.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Instalação local
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Em uma instalação nova:
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+    composer install
+    php -r "file_exists('.env') || copy('.env.example', '.env');"
 
-## Agentic Development
+Configure o .env com a URL local, banco, e-mail e integrações necessárias. Para SQLite, crie o arquivo antes das migrations:
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+    php -r "file_exists('database/database.sqlite') || touch('database/database.sqlite');"
+    php artisan key:generate
+    php artisan migrate
+    npm ci
+    npm run build
+    php artisan serve
 
-```bash
-composer require laravel/boost --dev
+A geração da APP_KEY é somente para uma instalação nova. Em uma instalação existente, preserve a chave e o .env.
 
-php artisan boost:install
-```
+Para desenvolvimento do frontend, execute npm run dev em outro terminal. O Herd também pode servir o projeto localmente.
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Contas e primeiro acesso
 
-## Contributing
+### Dash principal
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Cadastre a conta em /register e atribua a permissão administrativa pelo terminal:
 
-## Code of Conduct
+    php artisan user:make-admin seu-email@exemplo.com
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Dash Cortes
 
-## Security Vulnerabilities
+- Cadastro de estabelecimento: /dashcortes/empresa/cadastro
+- Login da equipe: /dashcortes/login
+- Administração: /dashcortes/admin
+- Vitrine: /dashcortes/{slug}
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Para criar o administrador do módulo:
 
-## License
+    php artisan dashcortes:admin seu-email@exemplo.com
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Configuração de assinaturas, Asaas, webhooks e scheduler: [guia do Dash Cortes](docs/dashcortes-deploy.md).
+
+### DashSports
+
+- Apresentação: /dashsports
+- Cadastro de professor: /dashsports/professor/cadastro
+- Login de professor: /dashsports/professor/login
+- Painel de professor: /dashsports/professor/dashboard
+- Login de aluno: /dashsports/aluno/login
+- Painel de aluno: /dashsports/aluno/dashboard
+
+Os professores cadastram os alunos pelo painel de participantes. O módulo mantém o modelo original de uma organização compartilhada: todos os professores administram as mesmas turmas e campeonatos. Não há isolamento entre escolas.
+
+Os painéis com atualização automática consultam o servidor a cada 15 segundos, com autenticação. Esta integração não exige Reverb ou WebSocket. Os arquivos ficam em public/dashsports-assets.
+
+Detalhes: [guia do DashSports](docs/dashsports-deploy.md).
+
+## Atualização de uma instalação existente
+
+Confirme que a versão desejada já foi enviada ao GitHub e faça backup consistente do banco e dos uploads antes de atualizar. Na pasta da aplicação:
+
+    git pull --ff-only origin main
+    composer install --no-dev --prefer-dist --optimize-autoloader
+    php artisan config:clear
+    php artisan migrate --force
+    php artisan route:clear
+    php artisan view:clear
+
+Pare se algum comando falhar. Se houver alterações no frontend principal, gere os assets com npm ci e npm run build no ambiente de build e publique public/build.
+
+A integração do DashSports acrescenta 12 migrations para tabelas próprias e não requer novas dependências ou novo build do Vite. Inclua public/dashsports-assets na publicação.
+
+Preserve o .env, a APP_KEY, o banco e o .htaccess da hospedagem. Não use migrate:fresh em uma instalação com dados. O servidor deve encaminhar as requisições para public/index.php.
+
+Em produção, configure APP_ENV=production, APP_DEBUG=false e APP_URL=https://brasildash.com.br, sem acrescentar os caminhos dos módulos. As credenciais reais de banco, e-mail e pagamentos ficam no .env e não devem ser enviadas ao Git.
+
+O Dash Cortes utiliza o scheduler; mantenha a execução de php artisan schedule:run a cada minuto, conforme seu guia. Inclua storage/app/private/dashcortes/fotos-lojas nos backups.
+
+## Sitemap e publicação
+
+O sitemap inclui /dashsports e pode ser consultado em /sitemap.xml. A rota administrativa /gerar-sitemap atualiza o arquivo estático public/sitemap.xml.
+
+Alterações locais, envio ao GitHub e implantação no servidor são etapas distintas. A presença de código neste projeto não confirma que ele já esteja no domínio público.
+
+## Verificação
+
+    php artisan test
+    php artisan test tests/Feature/DashCortesIntegrationTest.php
+    php artisan test tests/Feature/DashSports
+    php artisan route:list --path=dashcortes
+    php artisan route:list --path=dashsports
+
+Os testes usam SQLite em memória. A cobertura inclui autenticação, permissões, isolamento de contas, agendamentos e suporte do Dash Cortes, além de partidas, campeonatos, rankings e notificações do DashSports. Credenciais e serviços externos reais precisam de validação no ambiente de implantação.
