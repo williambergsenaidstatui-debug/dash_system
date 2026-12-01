@@ -30,6 +30,7 @@ Route::middleware([AuthenticateTeacher::class])->group(function () {
     Route::delete('/professor/modalidades/{modality}', [TeacherDashboardController::class, 'destroyModality'])->name('teacher.modalities.destroy');
     Route::get('/professor/salas', [TeacherDashboardController::class, 'rooms'])->name('teacher.rooms');
     Route::post('/professor/salas', [TeacherDashboardController::class, 'storeRoom'])->name('teacher.rooms.store');
+    Route::delete('/professor/salas/{room}', [TeacherDashboardController::class, 'destroyRoom'])->name('teacher.rooms.destroy');
     Route::get('/professor/partidas', [TeacherDashboardController::class, 'games'])->name('teacher.games');
     Route::post('/professor/partidas', [TeacherDashboardController::class, 'storeGame'])->name('teacher.games.store');
     Route::post('/professor/campeonatos', [TeacherDashboardController::class, 'storeTournament'])->name('teacher.tournaments.store');

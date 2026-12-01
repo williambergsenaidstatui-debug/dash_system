@@ -3,34 +3,26 @@
 namespace App\DashSports\Http\Controllers;
 
 use App\DashSports\Models\AppNotification;
-use App\DashSports\Models\Game;
-use App\DashSports\Models\RoomStat;
 use App\DashSports\Models\StudentStat;
+use App\DashSports\Services\StudentDashboardData;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class StudentDashboardController extends Controller
 {
-    public function dashboard()
+    public function dashboard(StudentDashboardData $dashboardData)
     {
         $student = Auth::guard('dashsports_student')->user();
 
         $room = $student?->room;
-        $roomStats = $room ? RoomStat::query()->where('room_id', $room->id)->get() : collect();
-        $games = $room ? Game::query()->with(['modality', 'homeRoom', 'awayRoom', 'tournament'])->where(function ($query) use ($room) {
-            $query->where('home_room_id', $room->id)
-                ->orWhere('away_room_id', $room->id);
-        })->latest('scheduled_at')->take(5)->get() : collect();
-        $notifications = $student->appNotifications()->latest()->take(8)->get();
+        $notifications = $student->appNotifications()->latest()->orderByDesc('id')->take(8)->get();
 
-        return view('dashsports.student.dashboard', [
+        return view('dashsports.student.dashboard', array_merge($dashboardData->forRoom($room), [
             'student' => $student,
             'room' => $room,
-            'roomStats' => $roomStats,
-            'games' => $games,
             'notifications' => $notifications,
-            'unreadNotifications' => $notifications->where('is_read', false)->count(),
-        ]);
+            'unreadNotifications' => $student->appNotifications()->where('is_read', false)->count(),
+        ]));
     }
 
     public function profile()

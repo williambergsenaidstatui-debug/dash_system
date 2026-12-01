@@ -38,6 +38,7 @@
 <div class="card card-soft">
     <div class="card-body">
         <h5 class="mb-3">Salas organizadas automaticamente</h5>
+        <p class="small text-muted">Exclua salas cadastradas por engano. Salas com alunos, partidas ou resultados vinculados precisam ter esses vínculos resolvidos primeiro.</p>
         <div class="row g-3">
             @foreach($rooms as $room)
                 <div class="col-md-6 col-lg-4">
@@ -45,6 +46,17 @@
                         <div class="fw-semibold">{{ $room->name }}</div>
                         <div class="small text-muted">{{ $room->level }}</div>
                         <div class="small mt-2">{{ $room->description ?: 'Sala cadastrada para o campeonato.' }}</div>
+                        <div class="d-flex justify-content-between align-items-center gap-2 mt-3">
+                            <span class="small text-muted">{{ $room->students_count }} aluno(s)</span>
+                            <form method="POST" action="{{ route('dashsports.teacher.rooms.destroy', $room) }}"
+                                data-delete-title="Excluir a sala {{ $room->name }}?"
+                                data-delete-text="A sala será removida das modalidades em que foi inscrita. Esta ação não pode ser desfeita."
+                                data-delete-confirm="Sim, excluir sala">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Excluir sala {{ $room->name }}">Excluir sala</button>
+                            </form>
+                        </div>
                     </div>
                 </div>
             @endforeach

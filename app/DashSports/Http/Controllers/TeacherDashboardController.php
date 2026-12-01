@@ -202,7 +202,7 @@ class TeacherDashboardController extends Controller
     public function rooms()
     {
         return view('dashsports.teacher.rooms', [
-            'rooms' => Room::query()->orderBy('name')->get(),
+            'rooms' => Room::query()->withCount('students')->orderBy('name')->get(),
             'educationLevels' => ['Fundamental II', 'Ensino Médio'],
         ]);
     }
@@ -1138,6 +1138,52 @@ class TeacherDashboardController extends Controller
         ]);
 
         return back()->with('success', 'Sala cadastrada com sucesso.');
+    }
+
+    public function destroyRoom(Room $room)
+    {
+        DB::transaction(function () use ($room) {
+            $room = Room::query()->lockForUpdate()->findOrFail($room->id);
+
+            if ($room->students()->exists()) {
+                throw ValidationException::withMessages([
+                    'room' => 'A sala '.$room->name.' possui alunos vinculados. Transfira os alunos para a sala correta antes de excluí-la.',
+                ]);
+            }
+
+            $hasGames = Game::query()->where('room_id', $room->id)
+                ->orWhere('home_room_id', $room->id)
+                ->orWhere('away_room_id', $room->id)
+                ->orWhere('winner_room_id', $room->id)->exists();
+
+            if ($hasGames || TournamentPlacement::where('room_id', $room->id)->exists()
+                || GameScoreEvent::where('room_id', $room->id)->exists()
+                || GameCard::where('room_id', $room->id)->exists()
+                || StudentStat::where('room_id', $room->id)->exists()
+                || RoomStat::where('room_id', $room->id)->where(function ($query) {
+                    foreach (['matches_played', 'wins', 'draws', 'losses', 'goals_for', 'goals_against', 'points'] as $column) {
+                        $query->orWhere($column, '!=', 0);
+                    }
+                })->exists()) {
+                throw ValidationException::withMessages([
+                    'room' => 'A sala '.$room->name.' possui partidas ou resultados vinculados. Corrija esses vínculos na área de campeonatos antes de excluí-la.',
+                ]);
+            }
+
+            $room->modalities()->detach();
+            RoomStat::where('room_id', $room->id)->delete();
+            $room->delete();
+
+            ActivityLog::create([
+                'teacher_id' => Auth::guard('dashsports_teacher')->id(),
+                'action' => 'delete_room',
+                'subject_type' => Room::class,
+                'subject_id' => $room->id,
+                'details' => 'Removeu a sala '.$room->name,
+            ]);
+        });
+
+        return redirect()->route('dashsports.teacher.rooms')->with('success', 'Sala removida com sucesso.');
     }
 
     protected function predefinedModalities(): array
