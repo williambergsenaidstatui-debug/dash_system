@@ -799,6 +799,8 @@ class TeacherDashboardController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
+            'email' => ['nullable', 'email', 'max:255', 'unique:dashsports_students,email'],
+            'password' => ['nullable', 'string', 'min:8', 'max:72', 'confirmed'],
             'room_id' => ['required', 'integer', 'exists:dashsports_rooms,id'],
             'gender' => ['required', 'in:Masculino,Feminino'],
             'modality_ids' => ['required', 'array', 'min:1'],
@@ -819,10 +821,10 @@ class TeacherDashboardController extends Controller
             ]);
         }
 
-        $temporaryPassword = Str::random(12);
+        $temporaryPassword = $data['password'] ?? Str::random(12);
         $student = Student::create([
             'name' => $data['name'],
-            'email' => $this->generateStudentEmail($data['name'], $room),
+            'email' => $data['email'] ?? $this->generateStudentEmail($data['name'], $room),
             'password' => $temporaryPassword,
             'room_id' => $room->id,
             'gender' => $data['gender'],
@@ -837,6 +839,35 @@ class TeacherDashboardController extends Controller
                 'name' => $student->name,
                 'email' => $student->email,
                 'password' => $temporaryPassword,
+            ]);
+    }
+
+    public function updateStudentPassword(Request $request, Student $student)
+    {
+        $data = $request->validate([
+            'password' => ['required', 'string', 'min:8', 'max:72', 'confirmed'],
+        ]);
+
+        DB::transaction(function () use ($student, $data) {
+            $student->password = $data['password'];
+            $student->setRememberToken(Str::random(60));
+            $student->save();
+
+            ActivityLog::create([
+                'teacher_id' => Auth::guard('dashsports_teacher')->id(),
+                'action' => 'update_student_password',
+                'subject_type' => Student::class,
+                'subject_id' => $student->id,
+                'details' => 'Alterou a senha de acesso do aluno '.$student->name,
+            ]);
+        });
+
+        return redirect()->route('dashsports.teacher.participants', ['room_id' => $student->room_id])
+            ->with('success', 'Senha do aluno atualizada com sucesso.')
+            ->with('new_student_credentials', [
+                'name' => $student->name,
+                'email' => $student->email,
+                'password' => $data['password'],
             ]);
     }
 

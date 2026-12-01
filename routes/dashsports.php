@@ -40,6 +40,7 @@ Route::middleware([AuthenticateTeacher::class])->group(function () {
     Route::get('/professor/partidas/{game}/salas/{room}/alunos-pontuacao', [TeacherDashboardController::class, 'eligibleScoreStudents'])->name('teacher.games.scores.students');
     Route::get('/professor/participantes', [TeacherDashboardController::class, 'participants'])->name('teacher.participants');
     Route::post('/professor/participantes/alunos', [TeacherDashboardController::class, 'storeParticipant'])->name('teacher.participants.store');
+    Route::put('/professor/participantes/alunos/{student}/senha', [TeacherDashboardController::class, 'updateStudentPassword'])->name('teacher.participants.password')->middleware('throttle:20,1');
     Route::post('/professor/participantes', [TeacherDashboardController::class, 'syncParticipants'])->name('teacher.participants.sync');
     Route::get('/professor/partidas/{game}/pontuacao-individual', [TeacherDashboardController::class, 'individualScores'])->name('teacher.games.scores');
     Route::post('/professor/partidas/{game}/pontuacao-individual', [TeacherDashboardController::class, 'storeIndividualScores'])->name('teacher.games.scores.store');

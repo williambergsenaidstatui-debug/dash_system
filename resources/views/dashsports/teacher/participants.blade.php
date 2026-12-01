@@ -6,9 +6,9 @@
 @section('content')
 @if(session('new_student_credentials'))
     <div class="alert alert-success">
-        <h6 class="alert-heading">Credenciais temporárias para {{ session('new_student_credentials.name') }}</h6>
+        <h6 class="alert-heading">Credenciais de acesso de {{ session('new_student_credentials.name') }}</h6>
         <div>E-mail: <code>{{ session('new_student_credentials.email') }}</code></div>
-        <div>Senha inicial: <code>{{ session('new_student_credentials.password') }}</code></div>
+        <div>Senha definida: <code>{{ session('new_student_credentials.password') }}</code></div>
         <small>Copie e entregue estas credenciais ao aluno. A senha será exibida somente agora.</small>
     </div>
 @endif
@@ -60,13 +60,30 @@
                     </select>
                 </div>
             </div>
+            <div class="row g-3 mt-1">
+                <div class="col-lg-4">
+                    <label for="studentEmail" class="form-label">E-mail de acesso (Gmail ou outro)</label>
+                    <input id="studentEmail" type="email" name="email" class="form-control" value="{{ old('email') }}" maxlength="255" autocomplete="off">
+                    <small class="text-muted">Opcional. Se vazio, o sistema gera um login para o aluno.</small>
+                </div>
+                <div class="col-lg-4">
+                    <label for="initialPassword" class="form-label">Definir senha inicial</label>
+                    <input id="initialPassword" type="password" name="password" class="form-control" minlength="8" maxlength="72" autocomplete="new-password">
+                    <small class="text-muted">Mínimo de 8 caracteres. Se vazio, uma senha será gerada.</small>
+                </div>
+                <div class="col-lg-4">
+                    <label for="initialPasswordConfirmation" class="form-label">Confirmar senha</label>
+                    <input id="initialPasswordConfirmation" type="password" name="password_confirmation" class="form-control" minlength="8" maxlength="72" autocomplete="new-password">
+                    <button type="button" class="btn btn-sm btn-outline-secondary mt-2" data-toggle-password="initialPassword,initialPasswordConfirmation" aria-pressed="false">Mostrar senha</button>
+                </div>
+            </div>
             <div class="mt-3">
                 <label class="form-label">Modalidades</label>
                 <div id="newStudentModalities" class="row g-2">
                     <div class="col-12 text-muted">Selecione a sala e o gênero.</div>
                 </div>
             </div>
-            <button class="btn app-btn-primary mt-3">Cadastrar aluno e gerar credenciais</button>
+            <button class="btn app-btn-primary mt-3">Cadastrar aluno</button>
         </form>
     </div>
 </div>
@@ -95,6 +112,9 @@
                         <div class="col-lg-6">
                             <div class="dashboard-item h-100">
                                 <div class="fw-semibold mb-2">{{ $student->name }}</div>
+                                <div class="small text-break mb-2">E-mail de acesso: <strong>{{ $student->email }}</strong></div>
+                                <div class="small text-muted mb-2">A senha atual não pode ser consultada. Defina uma nova se necessário.</div>
+                                <button type="button" class="btn btn-sm btn-outline-danger mb-3" data-bs-toggle="modal" data-bs-target="#studentPassword{{ $student->id }}">Definir / alterar senha</button>
                                 <label class="form-label small mb-1">Gênero</label>
                                 <select name="genders[{{ $student->id }}]" class="form-select form-select-sm mb-2" data-student-gender required>
                                     <option value="">Selecione</option>
@@ -122,9 +142,44 @@
             </div>
         </div>
     </form>
+    @foreach($students as $student)
+        <div class="modal fade" id="studentPassword{{ $student->id }}" tabindex="-1" aria-labelledby="studentPasswordTitle{{ $student->id }}" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <form method="POST" action="{{ route('dashsports.teacher.participants.password', $student) }}" class="modal-content">
+                    @csrf
+                    @method('PUT')
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" id="studentPasswordTitle{{ $student->id }}">Alterar senha de {{ $student->name }}</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="small text-break">E-mail: <strong>{{ $student->email }}</strong></p>
+                        <p class="small text-muted">A senha anterior será substituída. A nova senha será exibida uma vez após salvar para você entregar ao aluno.</p>
+                        <label class="form-label" for="password{{ $student->id }}">Nova senha</label>
+                        <input id="password{{ $student->id }}" name="password" type="password" class="form-control mb-3" required minlength="8" maxlength="72" autocomplete="new-password">
+                        <label class="form-label" for="passwordConfirmation{{ $student->id }}">Confirmar nova senha</label>
+                        <input id="passwordConfirmation{{ $student->id }}" name="password_confirmation" type="password" class="form-control" required minlength="8" maxlength="72" autocomplete="new-password">
+                        <button type="button" class="btn btn-sm btn-outline-secondary mt-3" data-toggle-password="password{{ $student->id }},passwordConfirmation{{ $student->id }}" aria-pressed="false">Mostrar senha</button>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn app-btn-primary">Salvar nova senha</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endforeach
 @endif
 
 <script>
+    document.querySelectorAll('[data-toggle-password]').forEach(button => {
+        button.addEventListener('click', () => {
+            const show = button.getAttribute('aria-pressed') !== 'true';
+            button.dataset.togglePassword.split(',').forEach(id => document.getElementById(id).type = show ? 'text' : 'password');
+            button.setAttribute('aria-pressed', String(show));
+            button.textContent = show ? 'Ocultar senha' : 'Mostrar senha';
+        });
+    });
     const enrollmentOptions = @json($enrollmentOptions);
     const studentRoom = document.getElementById('newStudentRoom');
     const studentGender = document.getElementById('newStudentGender');
