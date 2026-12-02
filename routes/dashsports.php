@@ -12,6 +12,7 @@ Route::get('/', function () {
     return view('dashsports.welcome');
 })->name('home');
 Route::get('/paulao', [PaulaoController::class, 'index'])->name('paulao.inicio');
+Route::get('/acompanhar', \App\DashSports\Http\Controllers\PublicDashboardController::class)->name('public.dashboard');
 
 Route::get('/professor/cadastro', [AuthController::class, 'teacherRegister'])->name('teacher.register');
 Route::post('/professor/cadastro', [AuthController::class, 'teacherStore'])->name('teacher.register.store')->middleware('throttle:5,1');

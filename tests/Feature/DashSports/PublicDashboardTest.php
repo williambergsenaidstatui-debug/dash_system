@@ -1,0 +1,70 @@
+<?php
+
+namespace Tests\Feature\DashSports;
+
+use App\DashSports\Models\Game;
+use App\DashSports\Models\Modality;
+use App\DashSports\Models\Room;
+use App\DashSports\Models\Student;
+use App\DashSports\Models\Tournament;
+use App\DashSports\Models\TournamentPlacement;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class PublicDashboardTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_public_page_is_accessible_without_login_including_empty_states(): void
+    {
+        $this->get(route('dashsports.public.dashboard'))->assertOk()->assertSee('Próximos jogos')->assertSee('Últimos resultados')->assertSee('Ranking das salas');
+        $this->get(route('dashsports.home'))->assertSee(route('dashsports.public.dashboard'));
+        $this->get(route('dashsports.student.login'))->assertSee('Acompanhar interclasse sem login');
+    }
+
+    public function test_filters_statuses_rankings_and_private_data(): void
+    {
+        $a = Room::create(['name' => 'Primeiro ano', 'level' => 'Ensino Médio']);
+        $b = Room::create(['name' => 'Segundo ano', 'level' => 'Ensino Médio']);
+        $c = Room::create(['name' => 'Sexto ano', 'level' => 'Ensino Fundamental']);
+        $modality = Modality::create(['name' => 'Futsal', 'identifier' => 'PUBLIC-FUT', 'category' => 'Misto', 'education_level' => 'Ensino Médio']);
+        $other = Modality::create(['name' => 'Vôlei', 'identifier' => 'PUBLIC-VOL', 'category' => 'Misto', 'education_level' => 'Ensino Médio']);
+        $student = Student::create(['name' => 'Aluno privado', 'email' => 'private@example.test', 'password' => 'secret123', 'access_password' => 'secret123', 'room_id' => $a->id]);
+        $attributes = ['modality_id' => $modality->id, 'home_room_id' => $a->id, 'away_room_id' => $b->id];
+        $result = Game::create([...$attributes, 'status' => 'finalized', 'home_score' => 3, 'away_score' => 1]);
+        $soon = Game::create([...$attributes, 'status' => 'scheduled', 'scheduled_at' => '2026-12-03 10:00']);
+        $later = Game::create([...$attributes, 'status' => 'pending']);
+        $live = Game::create([...$attributes, 'status' => 'in_progress', 'home_score' => 1, 'away_score' => 0]);
+        Game::create([...$attributes, 'status' => 'canceled', 'location' => 'CANCELED PRIVATE']);
+        Game::create([...$attributes, 'status' => 'scheduled', 'is_bye' => true]);
+        Game::create([...$attributes, 'status' => 'finalized', 'home_score' => null]);
+        Game::create([...$attributes, 'modality_id' => $other->id, 'status' => 'scheduled']);
+        $tournament = Tournament::create(['modality_id' => $modality->id, 'status' => 'completed']);
+        TournamentPlacement::create(['tournament_id' => $tournament->id, 'room_id' => $a->id, 'placement' => 1, 'points' => 10]);
+        $url = route('dashsports.public.dashboard', ['room_id' => $a->id, 'modality_id' => $modality->id]);
+        $this->get($url)->assertOk()->assertDontSee($student->name)->assertDontSee($student->email)->assertDontSee('secret123')->assertDontSee('CANCELED PRIVATE')
+            ->assertViewHas('statistics', ['completed' => 1, 'upcoming' => 2, 'ongoing' => 1])
+            ->assertViewHas('upcomingGames', fn ($games) => $games->pluck('id')->all() === [$soon->id, $later->id])
+            ->assertViewHas('results', fn ($games) => $games->pluck('id')->all() === [$result->id])
+            ->assertViewHas('ongoingGames', fn ($games) => $games->pluck('id')->all() === [$live->id])
+            ->assertViewHas('rankings', fn ($rankings) => $rankings->count() === 1 && $rankings->first()->first()['points'] === 10 && $rankings->first()->first()['wins'] === 1);
+        $result->update(['status' => 'scheduled']);
+        $this->get($url)->assertViewHas('statistics', ['completed' => 0, 'upcoming' => 3, 'ongoing' => 1]);
+        $this->get(route('dashsports.public.dashboard', ['modality_id' => $other->id]))
+            ->assertViewHas('rankings', fn ($rankings) => $rankings->get('Ensino Médio')->sum('points') === 0);
+    }
+
+    public function test_pagination_keeps_filters_and_invalid_filters_are_rejected(): void
+    {
+        $a = Room::create(['name' => 'A', 'level' => 'Ensino Médio']);
+        $b = Room::create(['name' => 'B', 'level' => 'Ensino Médio']);
+        $modality = Modality::create(['name' => 'Futsal', 'identifier' => 'PAG', 'category' => 'Misto', 'education_level' => 'Ensino Médio']);
+        foreach (range(1, 13) as $i) {
+            Game::create(['modality_id' => $modality->id, 'home_room_id' => $a->id, 'away_room_id' => $b->id, 'status' => 'scheduled']);
+        }
+        $this->get(route('dashsports.public.dashboard', ['room_id' => $a->id]))->assertOk()
+            ->assertViewHas('upcomingGames', fn ($games) => $games->count() === 12 && str_contains($games->nextPageUrl(), 'room_id='.$a->id));
+        $this->get(route('dashsports.public.dashboard', ['room_id' => $a->id, 'games_page' => 2]))->assertViewHas('upcomingGames', fn ($games) => $games->count() === 1);
+        $this->getJson(route('dashsports.public.dashboard', ['room_id' => 99999]))->assertUnprocessable();
+    }
+}

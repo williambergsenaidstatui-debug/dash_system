@@ -33,7 +33,7 @@
                     <h1 class="display-5 fw-bold mb-3">Mais do que competir, juntos aprendemos, respeitamos e evoluímos através do esporte.</h1>
                     <p class="lead text-muted mb-4">Uma experiência moderna para organizar modalidades, agendar partidas e acompanhar rankings com foco em valores, inclusão e convivência.</p>
                     <div class="d-flex flex-wrap gap-3">
-                        <a href="{{ route('dashsports.teacher.login') }}" class="btn app-btn-primary btn-lg">Entrar</a>
+                        <a href="{{ route('dashsports.public.dashboard') }}" class="btn app-btn-primary btn-lg">Acompanhar interclasse</a>
                         <a href="#como-funciona" class="btn btn-outline-danger btn-lg">Conheça os Jogos</a>
                     </div>
                 </div>

@@ -9,7 +9,7 @@ use Illuminate\Support\Collection;
 
 class StudentDashboardData
 {
-    public function forRoom(?Room $room): array
+    public function forRoom(?Room $room, ?int $modalityId = null): array
     {
         $rooms = $room
             ? Room::query()->with('modalities')->where('level', $room->level)->orderBy('name')->get()
@@ -19,9 +19,11 @@ class StudentDashboardData
         // leave the student dashboard dependent on an outdated RoomStat snapshot.
         $games = $room ? Game::query()
             ->with(['modality', 'homeRoom', 'awayRoom', 'tournament', 'cards'])
+            ->when($modalityId, fn ($query) => $query->where('modality_id', $modalityId))
             ->where(fn ($query) => $query->whereIn('home_room_id', $roomIds)->orWhereIn('away_room_id', $roomIds))
             ->get() : collect();
         $placements = $room ? TournamentPlacement::query()->with('tournament')
+            ->when($modalityId, fn ($query) => $query->whereHas('tournament', fn ($tournament) => $tournament->where('modality_id', $modalityId)))
             ->whereIn('room_id', $roomIds)->get() : collect();
         $cards = $games->whereNotNull('tournament_id')->flatMap->cards;
         $completed = $games->filter(fn (Game $game) => ! $game->is_bye

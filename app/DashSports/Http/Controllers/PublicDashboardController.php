@@ -1,0 +1,45 @@
+<?php
+
+namespace App\DashSports\Http\Controllers;
+
+use App\DashSports\Models\Game;
+use App\DashSports\Models\Modality;
+use App\DashSports\Models\Room;
+use App\DashSports\Services\StudentDashboardData;
+use Illuminate\Http\Request;
+
+class PublicDashboardController extends Controller
+{
+    public function __invoke(Request $request, StudentDashboardData $dashboard)
+    {
+        $filters = $request->validate([
+            'room_id' => ['nullable', 'integer', 'exists:dashsports_rooms,id'],
+            'modality_id' => ['nullable', 'integer', 'exists:dashsports_modalities,id'],
+        ]);
+        $rooms = Room::orderBy('level')->orderBy('name')->get();
+        $modalities = Modality::orderBy('name')->get();
+        $selectedRoom = $rooms->firstWhere('id', $filters['room_id'] ?? null);
+        $modalityId = ! empty($filters['modality_id']) ? (int) $filters['modality_id'] : null;
+        $games = Game::with(['modality', 'homeRoom', 'awayRoom', 'room'])
+            ->where('is_bye', false)
+            ->when($selectedRoom, fn ($query) => $query->where(fn ($teams) => $teams
+                ->where('home_room_id', $selectedRoom->id)->orWhere('away_room_id', $selectedRoom->id)->orWhere('room_id', $selectedRoom->id)))
+            ->when($modalityId, fn ($query) => $query->where('modality_id', $modalityId));
+
+        $completed = (clone $games)->whereIn('status', ['played', 'finalized'])
+            ->whereNotNull('home_score')->whereNotNull('away_score')
+            ->whereNotNull('home_room_id')->whereNotNull('away_room_id');
+        $upcoming = (clone $games)->whereIn('status', ['pending', 'scheduled']);
+        $ongoing = (clone $games)->where('status', 'in_progress');
+        $statistics = ['completed' => $completed->count(), 'upcoming' => $upcoming->count(), 'ongoing' => $ongoing->count()];
+        $results = $completed->orderByRaw('COALESCE(scheduled_at, updated_at) DESC')->orderByDesc('id')->paginate(12, ['*'], 'results_page')->withQueryString();
+        $upcomingGames = $upcoming->orderByRaw('CASE WHEN scheduled_at IS NULL THEN 1 ELSE 0 END')->orderBy('scheduled_at')->orderBy('id')->paginate(12, ['*'], 'games_page')->withQueryString();
+        $ongoingGames = $ongoing->orderBy('scheduled_at')->get();
+        $rankings = $rooms->when($selectedRoom, fn ($items) => $items->where('level', $selectedRoom->level))
+            ->groupBy('level')->map(fn ($items) => $dashboard->forRoom($items->first(), $modalityId)['standings']);
+
+        return response()->view('dashsports.public.dashboard', compact(
+            'rooms', 'modalities', 'selectedRoom', 'modalityId', 'statistics', 'results', 'upcomingGames', 'ongoingGames', 'rankings'
+        ))->header('Cache-Control', 'no-cache, private');
+    }
+}

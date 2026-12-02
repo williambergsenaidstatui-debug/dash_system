@@ -42,6 +42,7 @@
                 </form>
 
                 <div class="mt-4 text-center d-flex flex-column gap-2">
+                    <a href="{{ route('dashsports.public.dashboard') }}">Acompanhar interclasse sem login</a>
                     <a href="{{ route('dashsports.teacher.login') }}">Entrar como professor</a>
                 </div>
             </div>
