@@ -826,6 +826,7 @@ class TeacherDashboardController extends Controller
             'name' => $data['name'],
             'email' => $data['email'] ?? $this->generateStudentEmail($data['name'], $room),
             'password' => $temporaryPassword,
+            'access_password' => $temporaryPassword,
             'room_id' => $room->id,
             'gender' => $data['gender'],
             'is_active' => true,
@@ -850,6 +851,7 @@ class TeacherDashboardController extends Controller
 
         DB::transaction(function () use ($student, $data) {
             $student->password = $data['password'];
+            $student->access_password = $data['password'];
             $student->setRememberToken(Str::random(60));
             $student->save();
 

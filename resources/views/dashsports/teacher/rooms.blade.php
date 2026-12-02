@@ -4,6 +4,10 @@
 @section('page-title', 'Organização das salas')
 
 @section('content')
+<div class="mb-4">
+    <a class="btn app-btn-primary" href="{{ route('dashsports.teacher.rooms.credentials') }}">Baixar PDF de todas as salas</a>
+    <p class="small text-muted mt-2">Nome, e-mail e senha dos alunos, separados por sala. Senhas antigas indisponíveis podem ser redefinidas em Participantes.</p>
+</div>
 <div class="card card-soft mb-4">
     <div class="card-body">
         <h5 class="mb-3">Adicionar salas por nível de ensino</h5>
@@ -45,6 +49,7 @@
                     <div class="dashboard-item h-100">
                         <div class="fw-semibold">{{ $room->name }}</div>
                         <div class="small text-muted">{{ $room->level }}</div>
+                        <a class="btn btn-sm btn-outline-secondary mt-2" href="{{ route('dashsports.teacher.rooms.credentials.show', $room) }}">Baixar PDF dos alunos</a>
                         <div class="small mt-2">{{ $room->description ?: 'Sala cadastrada para o campeonato.' }}</div>
                         <div class="d-flex justify-content-between align-items-center gap-2 mt-3">
                             <span class="small text-muted">{{ $room->students_count }} aluno(s)</span>

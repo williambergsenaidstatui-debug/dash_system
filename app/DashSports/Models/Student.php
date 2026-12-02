@@ -13,12 +13,13 @@ class Student extends Authenticatable
 
     protected $guard = 'dashsports_student';
 
-    protected $fillable = ['name', 'email', 'password', 'room_id', 'gender', 'is_active'];
+    protected $fillable = ['name', 'email', 'password', 'access_password', 'room_id', 'gender', 'is_active'];
 
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = ['password', 'access_password', 'remember_token'];
 
     protected $casts = [
         'password' => 'hashed',
+        'access_password' => 'encrypted',
         'is_active' => 'boolean',
     ];
 

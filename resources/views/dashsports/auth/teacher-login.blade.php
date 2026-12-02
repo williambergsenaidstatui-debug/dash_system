@@ -42,7 +42,6 @@
                 </form>
 
                 <div class="mt-4 text-center d-flex flex-column gap-2">
-                    <a href="{{ route('dashsports.teacher.register') }}">Criar conta de professor</a>
                     <a href="{{ route('dashsports.student.login') }}">Entrar como aluno</a>
                 </div>
             </div>
