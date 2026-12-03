@@ -8,6 +8,7 @@
     <link rel="icon" href="{{ asset('dashsports-assets/dashesporte.png') }}">
     <link rel="stylesheet" href="{{ asset('dashsports-assets/public.css') }}?v={{ filemtime(public_path('dashsports-assets/public.css')) }}">
     <script defer src="{{ asset('dashsports-assets/live.js') }}?v={{ filemtime(public_path('dashsports-assets/live.js')) }}"></script>
+    <script defer src="{{ asset('dashsports-assets/public-brackets.js') }}?v={{ filemtime(public_path('dashsports-assets/public-brackets.js')) }}"></script>
 </head>
 <body>
 <a class="skip" href="#content">Pular para o conteúdo</a>
@@ -26,6 +27,7 @@
         <article><span>Próximos confrontos</span><strong>{{ $statistics['upcoming'] }}</strong></article>
         <article><span>Em andamento</span><strong>{{ $statistics['ongoing'] }}</strong></article>
     </section>
+    @include('dashsports.public.brackets')
     @if($ongoingGames->isNotEmpty())
         <section class="section"><div class="section-heading"><h2>Em quadra agora</h2><span>Placar parcial</span></div><div class="games">@foreach($ongoingGames as $game) @include('dashsports.public.game', ['showScore' => true]) @endforeach</div></section>
     @endif

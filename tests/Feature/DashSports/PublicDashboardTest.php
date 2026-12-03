@@ -67,4 +67,32 @@ class PublicDashboardTest extends TestCase
         $this->get(route('dashsports.public.dashboard', ['room_id' => $a->id, 'games_page' => 2]))->assertViewHas('upcomingGames', fn ($games) => $games->count() === 1);
         $this->getJson(route('dashsports.public.dashboard', ['room_id' => 99999]))->assertUnprocessable();
     }
+
+    public function test_room_filter_keeps_the_full_bracket_and_tournament_games_are_not_duplicated_in_cards(): void
+    {
+        $rooms = collect(['A', 'B', 'C', 'D'])->map(fn ($name) => Room::create(['name' => $name, 'level' => 'Ensino Médio']));
+        $modality = Modality::create(['name' => 'Basquete', 'identifier' => 'BRACKET-PUBLIC', 'category' => 'Misto', 'education_level' => 'Ensino Médio']);
+        $tournament = Tournament::create(['modality_id' => $modality->id, 'status' => 'in_progress']);
+        $base = ['modality_id' => $modality->id, 'tournament_id' => $tournament->id];
+        $final = Game::create([...$base, 'tournament_round' => 2, 'round_name' => 'Final', 'match_number' => 1, 'status' => 'pending']);
+        $bronze = Game::create([...$base, 'tournament_round' => 2, 'round_name' => 'Disputa de 3º lugar', 'match_number' => 2, 'is_third_place' => true, 'status' => 'pending']);
+        foreach ([0, 2] as $index) {
+            Game::create([...$base, 'tournament_round' => 1, 'round_name' => 'Semifinal', 'match_number' => $index / 2 + 1,
+                'home_room_id' => $rooms[$index]->id, 'away_room_id' => $rooms[$index + 1]->id,
+                'status' => 'finalized', 'home_score' => 17, 'away_score' => 15, 'winner_room_id' => $rooms[$index]->id,
+                'next_game_id' => $final->id, 'next_slot' => $index === 0 ? 'home' : 'away',
+                'loser_next_game_id' => $bronze->id, 'loser_next_slot' => $index === 0 ? 'home' : 'away']);
+        }
+        $other = Tournament::create(['modality_id' => $modality->id, 'status' => 'in_progress']);
+        Game::create([...$base, 'tournament_id' => $other->id, 'home_room_id' => $rooms[2]->id, 'away_room_id' => $rooms[3]->id, 'status' => 'scheduled']);
+
+        $this->get(route('dashsports.public.dashboard', ['room_id' => $rooms[0]->id, 'modality_id' => $modality->id]))
+            ->assertOk()->assertSee('Chaveamento dos campeonatos')->assertSee('Semifinal')->assertSee('Disputa de 3º lugar')
+            ->assertSee('Vencedor: A')->assertSee('Vencedor: C')->assertDontSee('Excluir partida')
+            ->assertViewHas('tournaments', fn ($items) => $items->count() === 1 && $items->first()->games->count() === 4)
+            ->assertViewHas('statistics', ['completed' => 1, 'upcoming' => 0, 'ongoing' => 0])
+            ->assertViewHas('results', fn ($items) => $items->isEmpty());
+        $this->get(route('dashsports.public.dashboard'))
+            ->assertOk()->assertViewHas('upcomingGames', fn ($items) => $items->isEmpty());
+    }
 }

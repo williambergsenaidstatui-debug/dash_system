@@ -5,6 +5,7 @@ namespace App\DashSports\Http\Controllers;
 use App\DashSports\Models\Game;
 use App\DashSports\Models\Modality;
 use App\DashSports\Models\Room;
+use App\DashSports\Models\Tournament;
 use App\DashSports\Services\StudentDashboardData;
 use Illuminate\Http\Request;
 
@@ -32,6 +33,16 @@ class PublicDashboardController extends Controller
         $upcoming = (clone $games)->whereIn('status', ['pending', 'scheduled']);
         $ongoing = (clone $games)->where('status', 'in_progress');
         $statistics = ['completed' => $completed->count(), 'upcoming' => $upcoming->count(), 'ongoing' => $ongoing->count()];
+        // Keep every round visible even when filtering by a participating room.
+        $tournaments = Tournament::with(['modality', 'games.homeRoom', 'games.awayRoom', 'games.winnerRoom'])
+            ->whereHas('games')
+            ->when($modalityId, fn ($query) => $query->where('modality_id', $modalityId))
+            ->when($selectedRoom, fn ($query) => $query->whereHas('games', fn ($games) => $games
+                ->where(fn ($teams) => $teams->where('home_room_id', $selectedRoom->id)->orWhere('away_room_id', $selectedRoom->id))))
+            ->orderByDesc('id')->get();
+        $completed->whereNull('tournament_id');
+        $upcoming->whereNull('tournament_id');
+        $ongoing->whereNull('tournament_id');
         $results = $completed->orderByRaw('COALESCE(scheduled_at, updated_at) DESC')->orderByDesc('id')->paginate(12, ['*'], 'results_page')->withQueryString();
         $upcomingGames = $upcoming->orderByRaw('CASE WHEN scheduled_at IS NULL THEN 1 ELSE 0 END')->orderBy('scheduled_at')->orderBy('id')->paginate(12, ['*'], 'games_page')->withQueryString();
         $ongoingGames = $ongoing->orderBy('scheduled_at')->get();
@@ -39,7 +50,7 @@ class PublicDashboardController extends Controller
             ->groupBy('level')->map(fn ($items) => $dashboard->forRoom($items->first(), $modalityId)['standings']);
 
         return response()->view('dashsports.public.dashboard', compact(
-            'rooms', 'modalities', 'selectedRoom', 'modalityId', 'statistics', 'results', 'upcomingGames', 'ongoingGames', 'rankings'
+            'rooms', 'modalities', 'selectedRoom', 'modalityId', 'statistics', 'results', 'upcomingGames', 'ongoingGames', 'rankings', 'tournaments'
         ))->header('Cache-Control', 'no-cache, private');
     }
 }
