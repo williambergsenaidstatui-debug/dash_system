@@ -27,6 +27,22 @@
         <article><span>Próximos confrontos</span><strong>{{ $statistics['upcoming'] }}</strong></article>
         <article><span>Em andamento</span><strong>{{ $statistics['ongoing'] }}</strong></article>
     </section>
+    <section id="campeoes" class="section"><div class="section-heading"><div><span class="eyebrow">QUEM LEVOU A TAÇA</span><h2>Campeões por modalidade</h2></div></div>
+        <p class="explanation">Vencedores das finais encerradas{{ $selectedRoom ? ' nos campeonatos da sala selecionada' : '' }}. A pontuação por colocação aguarda também a disputa de 3º lugar, quando houver.</p>
+        <div class="games">
+            @forelse($champions as $champion)
+                <article class="game">
+                    <div class="game-top"><strong>{{ $champion['tournament']->modality?->name ?? 'Campeonato' }}</strong><span>Campeão</span></div>
+                    <p class="game-category">{{ $champion['tournament']->modality?->category }} · {{ $champion['tournament']->modality?->education_level }}</p>
+                    <p><strong>{{ $champion['room']->name }}</strong></p>
+                    <p class="game-category">Final: {{ $champion['final']->homeRoom?->name }} {{ $champion['final']->home_score }} × {{ $champion['final']->away_score }} {{ $champion['final']->awayRoom?->name }}</p>
+                    <a href="#tournament-{{ $champion['tournament']->id }}">Ver chave do campeonato</a>
+                </article>
+            @empty
+                <p class="empty">Ainda não há campeões definidos para os filtros selecionados. Eles aparecerão após o encerramento das finais.</p>
+            @endforelse
+        </div>
+    </section>
     @include('dashsports.public.brackets')
     @if($ongoingGames->isNotEmpty())
         <section class="section"><div class="section-heading"><h2>Em quadra agora</h2><span>Placar parcial</span></div><div class="games">@foreach($ongoingGames as $game) @include('dashsports.public.game', ['showScore' => true]) @endforeach</div></section>

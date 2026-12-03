@@ -40,9 +40,15 @@ class PublicDashboardController extends Controller
             ->when($selectedRoom, fn ($query) => $query->whereHas('games', fn ($games) => $games
                 ->where(fn ($teams) => $teams->where('home_room_id', $selectedRoom->id)->orWhere('away_room_id', $selectedRoom->id))))
             ->orderByDesc('id')->get();
-        $completed->whereNull('tournament_id');
-        $upcoming->whereNull('tournament_id');
-        $ongoing->whereNull('tournament_id');
+        $champions = $tournaments->map(function ($tournament) {
+            $final = $tournament->games->first(fn ($game) => ! $game->is_third_place
+                && ! $game->is_bye && $game->next_game_id === null
+                && in_array($game->status, ['played', 'finalized'], true)
+                && $game->winnerRoom && $game->home_room_id && $game->away_room_id
+                && $game->home_score !== null && $game->away_score !== null);
+
+            return $final ? ['tournament' => $tournament, 'final' => $final, 'room' => $final->winnerRoom] : null;
+        })->filter()->values();
         $results = $completed->orderByRaw('COALESCE(scheduled_at, updated_at) DESC')->orderByDesc('id')->paginate(12, ['*'], 'results_page')->withQueryString();
         $upcomingGames = $upcoming->orderByRaw('CASE WHEN scheduled_at IS NULL THEN 1 ELSE 0 END')->orderBy('scheduled_at')->orderBy('id')->paginate(12, ['*'], 'games_page')->withQueryString();
         $ongoingGames = $ongoing->orderBy('scheduled_at')->get();
@@ -50,7 +56,7 @@ class PublicDashboardController extends Controller
             ->groupBy('level')->map(fn ($items) => $dashboard->forRoom($items->first(), $modalityId)['standings']);
 
         return response()->view('dashsports.public.dashboard', compact(
-            'rooms', 'modalities', 'selectedRoom', 'modalityId', 'statistics', 'results', 'upcomingGames', 'ongoingGames', 'rankings', 'tournaments'
+            'rooms', 'modalities', 'selectedRoom', 'modalityId', 'statistics', 'results', 'upcomingGames', 'ongoingGames', 'rankings', 'tournaments', 'champions'
         ))->header('Cache-Control', 'no-cache, private');
     }
 }

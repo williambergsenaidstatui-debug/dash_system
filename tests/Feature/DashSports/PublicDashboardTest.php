@@ -68,7 +68,7 @@ class PublicDashboardTest extends TestCase
         $this->getJson(route('dashsports.public.dashboard', ['room_id' => 99999]))->assertUnprocessable();
     }
 
-    public function test_room_filter_keeps_the_full_bracket_and_tournament_games_are_not_duplicated_in_cards(): void
+    public function test_room_filter_keeps_the_full_bracket_and_tournament_games_appear_in_cards(): void
     {
         $rooms = collect(['A', 'B', 'C', 'D'])->map(fn ($name) => Room::create(['name' => $name, 'level' => 'Ensino Médio']));
         $modality = Modality::create(['name' => 'Basquete', 'identifier' => 'BRACKET-PUBLIC', 'category' => 'Misto', 'education_level' => 'Ensino Médio']);
@@ -91,8 +91,38 @@ class PublicDashboardTest extends TestCase
             ->assertSee('Vencedor: A')->assertSee('Vencedor: C')->assertDontSee('Excluir partida')
             ->assertViewHas('tournaments', fn ($items) => $items->count() === 1 && $items->first()->games->count() === 4)
             ->assertViewHas('statistics', ['completed' => 1, 'upcoming' => 0, 'ongoing' => 0])
-            ->assertViewHas('results', fn ($items) => $items->isEmpty());
+            ->assertViewHas('results', fn ($items) => $items->count() === 1);
         $this->get(route('dashsports.public.dashboard'))
-            ->assertOk()->assertViewHas('upcomingGames', fn ($items) => $items->isEmpty());
+            ->assertOk()->assertViewHas('upcomingGames', fn ($items) => $items->total() === 3);
+    }
+
+    public function test_champions_follow_final_results_and_filters_even_before_bronze_is_finished(): void
+    {
+        $a = Room::create(['name' => 'Campeã A', 'level' => 'Ensino Médio']);
+        $b = Room::create(['name' => 'Vice B', 'level' => 'Ensino Médio']);
+        $outside = Room::create(['name' => 'Outra sala', 'level' => 'Ensino Médio']);
+        $modality = Modality::create(['name' => 'Futsal', 'identifier' => 'CHAMP', 'category' => 'Misto', 'education_level' => 'Ensino Médio']);
+        $other = Modality::create(['name' => 'Vôlei', 'identifier' => 'OTHER-CHAMP']);
+        $tournament = Tournament::create(['modality_id' => $modality->id, 'status' => 'active']);
+        $base = ['modality_id' => $modality->id, 'tournament_id' => $tournament->id];
+        $final = Game::create([...$base, 'home_room_id' => $a->id, 'away_room_id' => $b->id,
+            'round_name' => 'Final', 'status' => 'in_progress', 'home_score' => 2, 'away_score' => 2, 'winner_room_id' => $a->id]);
+        Game::create([...$base, 'is_third_place' => true, 'status' => 'pending']);
+        $url = route('dashsports.public.dashboard');
+        $this->get($url)->assertOk()->assertViewHas('champions', fn ($items) => $items->isEmpty())
+            ->assertViewHas('ongoingGames', fn ($items) => $items->pluck('id')->all() === [$final->id]);
+
+        $final->update(['status' => 'finalized']);
+        $this->get($url)->assertOk()->assertSee('Campeões por modalidade')
+            ->assertSee('Ver chave do campeonato')
+            ->assertViewHas('champions', fn ($items) => $items->count() === 1 && $items->first()['room']->id === $a->id)
+            ->assertViewHas('results', fn ($items) => $items->pluck('id')->all() === [$final->id]);
+        $this->get($url.'?room_id='.$b->id)->assertViewHas('champions', fn ($items) => $items->count() === 1);
+        $this->get($url.'?room_id='.$outside->id)->assertViewHas('champions', fn ($items) => $items->isEmpty());
+        $this->get($url.'?modality_id='.$other->id)->assertViewHas('champions', fn ($items) => $items->isEmpty());
+
+        $final->update(['status' => 'scheduled']);
+        $this->get($url)->assertViewHas('champions', fn ($items) => $items->isEmpty())
+            ->assertViewHas('upcomingGames', fn ($items) => $items->contains('id', $final->id));
     }
 }
