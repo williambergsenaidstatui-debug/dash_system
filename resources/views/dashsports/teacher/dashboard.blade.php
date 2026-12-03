@@ -53,6 +53,7 @@
                 </div>
 
                 <div class="mt-3">
+                    <a href="{{ route('dashsports.teacher.points') }}" class="btn btn-danger btn-sm">Entender pontos e classificação</a>
                     <a href="{{ route('dashsports.teacher.games') }}" class="btn btn-outline-danger btn-sm">Gerenciar partidas</a>
                 </div>
             </div>

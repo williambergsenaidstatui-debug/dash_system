@@ -15,7 +15,7 @@
         <tbody>
             @forelse($items as $item)
                 <tr>
-                    <td>{{ $loop->iteration }}º</td>
+                    <td>{{ $item['position'] ? $item['position'].'º' : '—' }}</td>
                     <td>
                         <strong>{{ $item['room']->name }}</strong>
                         <div class="small text-muted">{{ $item['room']->level }}</div>

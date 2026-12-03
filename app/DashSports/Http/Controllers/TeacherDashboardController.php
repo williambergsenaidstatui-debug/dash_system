@@ -1699,27 +1699,8 @@ class TeacherDashboardController extends Controller
 
     protected function buildRanking(string $level): array
     {
-        return Room::query()
-            ->where('level', $level)
-            ->orderBy('name')
-            ->get()
-            ->map(function (Room $room) {
-                $stats = RoomStat::query()->where('room_id', $room->id)->get();
+        $room = Room::where('level', $level)->first();
 
-                return [
-                    'room' => $room,
-                    'points' => $stats->sum('points'),
-                    'wins' => $stats->sum('wins'),
-                    'draws' => $stats->sum('draws'),
-                    'losses' => $stats->sum('losses'),
-                    'goals_for' => $stats->sum('goals_for'),
-                    'goals_against' => $stats->sum('goals_against'),
-                    'goal_difference' => $stats->sum('goal_difference'),
-                    'matches_played' => $stats->sum('matches_played'),
-                ];
-            })
-            ->sortByDesc(fn ($item) => [$item['points'], $item['goal_difference'], $item['wins'], $item['goals_for']])
-            ->values()
-            ->all();
+        return app(\App\DashSports\Services\StudentDashboardData::class)->forRoom($room)['standings']->all();
     }
 }

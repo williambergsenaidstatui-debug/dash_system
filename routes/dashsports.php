@@ -24,6 +24,7 @@ Route::post('/aluno/login', [AuthController::class, 'studentAuthenticate'])->nam
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::middleware([AuthenticateTeacher::class])->group(function () {
+    Route::get('/professor/pontos', \App\DashSports\Http\Controllers\TeacherPointsController::class)->name('teacher.points');
     Route::get('/professor/salas/alunos.pdf', \App\DashSports\Http\Controllers\StudentCredentialsPdfController::class)->name('teacher.rooms.credentials');
     Route::get('/professor/salas/{room}/alunos.pdf', \App\DashSports\Http\Controllers\StudentCredentialsPdfController::class)->name('teacher.rooms.credentials.show');
     Route::get('/professor/dashboard', [TeacherDashboardController::class, 'dashboard'])->name('teacher.dashboard');

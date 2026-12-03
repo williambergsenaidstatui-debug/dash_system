@@ -7,6 +7,9 @@
         </div>
     </div>
     <nav class="nav flex-column gap-1">
+        <a class="nav-link {{ request()->routeIs('dashsports.teacher.points') ? 'active' : '' }}" href="{{ route('dashsports.teacher.points') }}">
+            <i class="bi bi-list-check me-2"></i> Pontos e classificação
+        </a>
         <a class="nav-link {{ request()->routeIs('dashsports.teacher.dashboard') ? 'active' : '' }}" href="{{ route('dashsports.teacher.dashboard') }}">
             <i class="bi bi-speedometer2 me-2"></i> Dashboard
         </a>
