@@ -14,15 +14,23 @@ class PublicDashboardController extends Controller
     public function __invoke(Request $request, StudentDashboardData $dashboard)
     {
         $filters = $request->validate([
+            'education_level' => ['nullable', 'in:EM,EF'],
             'room_id' => ['nullable', 'integer', 'exists:dashsports_rooms,id'],
             'modality_id' => ['nullable', 'integer', 'exists:dashsports_modalities,id'],
         ]);
-        $rooms = Room::orderBy('level')->orderBy('name')->get();
-        $modalities = Modality::orderBy('name')->get();
+        $educationLevel = $filters['education_level'] ?? null;
+        $level = match ($educationLevel) {
+            'EM' => 'Ensino Médio',
+            'EF' => 'Fundamental II',
+            default => null,
+        };
+        $rooms = Room::when($level, fn ($query) => $query->where('level', $level))->orderBy('level')->orderBy('name')->get();
+        $modalities = Modality::when($level, fn ($query) => $query->where('education_level', $level))->orderBy('name')->get();
         $selectedRoom = $rooms->firstWhere('id', $filters['room_id'] ?? null);
-        $modalityId = ! empty($filters['modality_id']) ? (int) $filters['modality_id'] : null;
+        $modalityId = $modalities->firstWhere('id', $filters['modality_id'] ?? null)?->id;
         $games = Game::with(['modality', 'homeRoom', 'awayRoom', 'room'])
             ->where('is_bye', false)
+            ->when($level, fn ($query) => $query->whereHas('modality', fn ($modality) => $modality->where('education_level', $level)))
             ->when($selectedRoom, fn ($query) => $query->where(fn ($teams) => $teams
                 ->where('home_room_id', $selectedRoom->id)->orWhere('away_room_id', $selectedRoom->id)->orWhere('room_id', $selectedRoom->id)))
             ->when($modalityId, fn ($query) => $query->where('modality_id', $modalityId));
@@ -36,6 +44,7 @@ class PublicDashboardController extends Controller
         // Keep every round visible even when filtering by a participating room.
         $tournaments = Tournament::with(['modality', 'games.homeRoom', 'games.awayRoom', 'games.winnerRoom'])
             ->whereHas('games')
+            ->when($level, fn ($query) => $query->whereHas('modality', fn ($modality) => $modality->where('education_level', $level)))
             ->when($modalityId, fn ($query) => $query->where('modality_id', $modalityId))
             ->when($selectedRoom, fn ($query) => $query->whereHas('games', fn ($games) => $games
                 ->where(fn ($teams) => $teams->where('home_room_id', $selectedRoom->id)->orWhere('away_room_id', $selectedRoom->id))))
@@ -56,7 +65,7 @@ class PublicDashboardController extends Controller
             ->groupBy('level')->map(fn ($items) => $dashboard->forRoom($items->first(), $modalityId)['standings']);
 
         return response()->view('dashsports.public.dashboard', compact(
-            'rooms', 'modalities', 'selectedRoom', 'modalityId', 'statistics', 'results', 'upcomingGames', 'ongoingGames', 'rankings', 'tournaments', 'champions'
+            'rooms', 'modalities', 'selectedRoom', 'modalityId', 'statistics', 'results', 'upcomingGames', 'ongoingGames', 'rankings', 'tournaments', 'champions', 'educationLevel'
         ))->header('Cache-Control', 'no-cache, private');
     }
 }

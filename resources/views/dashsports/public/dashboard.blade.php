@@ -14,11 +14,18 @@
 <a class="skip" href="#content">Pular para o conteúdo</a>
 <header><nav class="wrap"><a class="brand" href="{{ route('dashsports.home') }}"><img src="{{ asset('dashsports-assets/dashesporte.png') }}" alt="" width="38" height="38">Dash Esporte</a><div class="nav-links"><a href="#ranking">Classificação</a><a href="{{ route('dashsports.student.login') }}">Entrar</a></div></nav></header>
 <main id="content" class="wrap">
+    <nav class="level-filter" aria-label="Filtrar por nível de ensino">
+        <strong>Acompanhar jogos</strong>
+        @foreach(['' => 'Todos', 'EM' => 'Ensino Médio (EM)', 'EF' => 'Ensino Fundamental (EF)'] as $value => $label)
+            <a href="{{ route('dashsports.public.dashboard', $value ? ['education_level' => $value] : []) }}" @if(($educationLevel ?? '') === $value) aria-current="page" @endif>{{ $label }}</a>
+        @endforeach
+    </nav>
     <section class="hero"><div class="hero-copy"><span class="eyebrow">INTERCLASSE · A ESCOLA TODA NA TORCIDA</span><h1>Cada jogo conta.<br>Torça pela sua sala.</h1><p>Confira os resultados, acompanhe os próximos confrontos e veja a classificação do campeonato.</p><div class="hero-links"><a href="#agenda">Ver próximos jogos</a><a href="#resultados">Últimos resultados</a></div></div><div class="court" aria-hidden="true"><span></span></div></section>
     <form class="filters" method="GET" action="{{ route('dashsports.public.dashboard') }}">
+        @if($educationLevel)<input type="hidden" name="education_level" value="{{ $educationLevel }}">@endif
         <div><label for="room">Sua sala</label><select id="room" name="room_id"><option value="">Todas as salas</option>@foreach($rooms as $room)<option value="{{ $room->id }}" @selected($selectedRoom?->id === $room->id)>{{ $room->name }} · {{ $room->level }}</option>@endforeach</select></div>
         <div><label for="modality">Modalidade</label><select id="modality" name="modality_id"><option value="">Todas as modalidades</option>@foreach($modalities as $modality)<option value="{{ $modality->id }}" @selected($modalityId === $modality->id)>{{ $modality->name }} · {{ $modality->category }} · {{ $modality->education_level }}</option>@endforeach</select></div>
-        <button type="submit">Filtrar</button><a href="{{ route('dashsports.public.dashboard') }}">Limpar</a>
+        <button type="submit">Filtrar</button><a href="{{ route('dashsports.public.dashboard', $educationLevel ? ['education_level' => $educationLevel] : []) }}">Limpar</a>
     </form>
     <div id="publicResults" data-dashsports-live data-dashsports-live-preserve>
     <div class="update"><span>{{ $selectedRoom ? 'Acompanhando: '.$selectedRoom->name : 'Visão geral do interclasse' }}</span><span>Atualização automática · 15 s</span></div>

@@ -15,6 +15,39 @@ class PublicDashboardTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_education_level_filters_games_champions_rankings_and_pagination(): void
+    {
+        foreach (['EM' => 'Ensino Médio', 'EF' => 'Fundamental II'] as $code => $level) {
+            $a = Room::create(['name' => 'Sala A '.$code, 'level' => $level]);
+            $b = Room::create(['name' => 'Sala B '.$code, 'level' => $level]);
+            $modality = Modality::create(['name' => 'Futsal '.$code, 'identifier' => 'LEVEL-'.$code, 'education_level' => $level]);
+            $tournament = Tournament::create(['modality_id' => $modality->id, 'status' => 'completed']);
+            $base = ['modality_id' => $modality->id, 'home_room_id' => $a->id, 'away_room_id' => $b->id, 'tournament_id' => $tournament->id];
+            Game::create([...$base, 'status' => 'finalized', 'home_score' => 2, 'away_score' => 1, 'winner_room_id' => $a->id]);
+            Game::create([...$base, 'status' => 'in_progress']);
+            foreach (range(1, 13) as $number) {
+                Game::create([...$base, 'status' => 'scheduled']);
+            }
+        }
+
+        foreach (['EM' => 'Ensino Médio', 'EF' => 'Fundamental II'] as $code => $level) {
+            $this->get(route('dashsports.public.dashboard', ['education_level' => $code]))->assertOk()
+                ->assertSee('Ensino Médio (EM)')->assertSee('Ensino Fundamental (EF)')
+                ->assertSee('name="education_level" value="'.$code.'"', false)
+                ->assertViewHas('statistics', ['completed' => 1, 'upcoming' => 13, 'ongoing' => 1])
+                ->assertViewHas('upcomingGames', fn ($items) => $items->count() === 12 && $items->every(fn ($game) => $game->modality->education_level === $level) && str_contains($items->nextPageUrl(), 'education_level='.$code))
+                ->assertViewHas('results', fn ($items) => $items->count() === 1 && $items->first()->modality->education_level === $level)
+                ->assertViewHas('ongoingGames', fn ($items) => $items->count() === 1 && $items->first()->modality->education_level === $level)
+                ->assertViewHas('champions', fn ($items) => $items->count() === 1 && $items->first()['room']->level === $level)
+                ->assertViewHas('tournaments', fn ($items) => $items->count() === 1 && $items->first()->modality->education_level === $level)
+                ->assertViewHas('rankings', fn ($items) => $items->keys()->all() === [$level])
+                ->assertViewHas('rooms', fn ($items) => $items->every(fn ($room) => $room->level === $level))
+                ->assertViewHas('modalities', fn ($items) => $items->count() === 1 && $items->first()->education_level === $level);
+        }
+        $this->get(route('dashsports.public.dashboard'))->assertViewHas('statistics', ['completed' => 2, 'upcoming' => 26, 'ongoing' => 2]);
+        $this->getJson(route('dashsports.public.dashboard', ['education_level' => 'invalid']))->assertUnprocessable();
+    }
+
     public function test_public_page_is_accessible_without_login_including_empty_states(): void
     {
         $this->get(route('dashsports.public.dashboard'))->assertOk()->assertSee('Próximos jogos')->assertSee('Últimos resultados')->assertSee('Ranking das salas');
