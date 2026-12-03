@@ -124,7 +124,7 @@
                                         'away_score' => $game->away_score,
                                         'winner_room_id' => $game->winner_room_id,
                                         'scheduled_date' => $game->scheduled_date?->format('Y-m-d'),
-                                        'scheduled_time' => $game->scheduled_time,
+                                        'scheduled_time' => $game->scheduled_time ? substr($game->scheduled_time, 0, 5) : null,
                                         'location' => $game->location,
                                         'bye' => $game->is_bye,
                                         'scoring_unit' => $tournament->modality?->scoring_unit ?? 'points',

@@ -15,6 +15,45 @@ class TeacherGamesTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_scheduling_accepts_times_with_and_without_seconds_and_rejects_invalid_values(): void
+    {
+        $teacher = Teacher::create(['name' => 'Professor', 'email' => 'schedule@example.com', 'password' => 'password123']);
+        $modality = Modality::create(['name' => 'Futsal', 'identifier' => 'SCHEDULE', 'category' => 'Misto', 'education_level' => 'Fundamental II']);
+        $home = Room::create(['name' => 'Sala A', 'level' => 'Fundamental II']);
+        $away = Room::create(['name' => 'Sala B', 'level' => 'Fundamental II']);
+        $modality->rooms()->sync([$home->id, $away->id]);
+        $this->actingAs($teacher, 'dashsports_teacher');
+
+        foreach (['10:30', '10:30:00'] as $time) {
+            $this->post(route('dashsports.teacher.games.store'), [
+                'modality_id' => $modality->id,
+                'home_room_id' => $home->id,
+                'away_room_id' => $away->id,
+                'status' => 'scheduled',
+                'scheduled_date' => '2026-12-03',
+                'scheduled_time' => $time,
+            ])->assertSessionHasNoErrors();
+
+            $game = Game::latest('id')->firstOrFail();
+            $this->assertSame('2026-12-03 10:30:00', $game->scheduled_at->format('Y-m-d H:i:s'));
+
+            $this->put(route('dashsports.teacher.games.update', $game), [
+                'status' => 'scheduled',
+                'scheduled_date' => '2026-12-04',
+                'scheduled_time' => $time,
+            ])->assertSessionHasNoErrors();
+            $this->assertSame('2026-12-04 10:30:00', $game->fresh()->scheduled_at->format('Y-m-d H:i:s'));
+        }
+
+        foreach (['25:30', '10:60:00', '10:30:99'] as $time) {
+            $this->put(route('dashsports.teacher.games.update', $game), [
+                'status' => 'scheduled',
+                'scheduled_date' => '2026-12-04',
+                'scheduled_time' => $time,
+            ])->assertSessionHasErrors('scheduled_time');
+        }
+    }
+
     public function test_game_result_updates_room_statistics(): void
     {
         $teacher = Teacher::create([

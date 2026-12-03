@@ -490,7 +490,7 @@ class TeacherDashboardController extends Controller
             'education_level' => ['nullable', 'in:Fundamental II,Ensino Médio'],
             'location' => ['nullable', 'string', 'max:255'],
             'scheduled_date' => ['nullable', 'date'],
-            'scheduled_time' => ['nullable', 'date_format:H:i'],
+            'scheduled_time' => ['nullable', 'date_format:H:i,H:i:s'],
             'status' => ['nullable', 'in:pending,scheduled,in_progress,played,finalized,canceled'],
             'result' => ['nullable', 'string', 'max:255'],
         ]);
@@ -547,7 +547,7 @@ class TeacherDashboardController extends Controller
             'winner_room_id' => ['nullable', 'integer', 'exists:dashsports_rooms,id'],
             'location' => ['nullable', 'string', 'max:255'],
             'scheduled_date' => ['required_if:status,scheduled', 'nullable', 'date'],
-            'scheduled_time' => ['required_if:status,scheduled', 'nullable', 'date_format:H:i'],
+            'scheduled_time' => ['required_if:status,scheduled', 'nullable', 'date_format:H:i,H:i:s'],
             'scores_present' => ['nullable', 'boolean'],
             'cards_present' => ['nullable', 'boolean'],
             'scores' => ['nullable', 'array'],
