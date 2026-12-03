@@ -1,12 +1,14 @@
-<aside class="sidebar text-white p-3 d-none d-lg-block">
-    <div class="d-flex align-items-center gap-2 mb-4 px-2">
+<aside class="sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="teacherSidebar" aria-labelledby="teacherSidebarTitle">
+    <div class="offcanvas-header d-flex align-items-center gap-2 p-3">
         <img class="sidebar-logo" src="{{ asset('dashsports-assets/dashesporte.png') }}" alt="Dash Esporte">
         <div>
-            <h5 class="mb-0">Dash Esporte</h5>
-            <small class="text-white-50">Professor</small>
+            <h5 class="mb-0" id="teacherSidebarTitle">Dash Esporte</h5>
+            <small class="text-muted">Professor</small>
         </div>
+        <button type="button" class="btn-close d-lg-none ms-auto" data-bs-dismiss="offcanvas" data-bs-target="#teacherSidebar" aria-label="Fechar menu do professor"></button>
     </div>
-    <nav class="nav flex-column gap-1">
+    <div class="offcanvas-body d-block p-3 pt-0">
+    <nav class="nav flex-column gap-1" aria-label="Menu do professor">
         <a class="nav-link {{ request()->routeIs('dashsports.teacher.points') ? 'active' : '' }}" href="{{ route('dashsports.teacher.points') }}">
             <i class="bi bi-list-check me-2"></i> Pontos e classificação
         </a>
@@ -32,4 +34,5 @@
             <i class="bi bi-eye me-2"></i> Ver projeto
         </a>
     </nav>
+    </div>
 </aside>
